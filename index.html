@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Precificação Studio</title>
+  <style>
+    :root {
+      --bg: #f8f6f9;
+      --card: #ffffff;
+      --primary: #7c2d64;
+      --primary-light: #fdf2f8;
+      --text: #1f1a24;
+      --muted: #6b6275;
+      --border: #e6e0eb;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    header {
+      background: var(--primary); color: #fff; padding: 16px;
+      position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
+    }
+    header h1 { margin: 0; font-size: 1.1rem; }
+    .btn-sync {
+      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+    }
+    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1rem; color: var(--primary); }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 8px; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.95rem; background: #fff;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-primary {
+      width: 100%; margin-top: 12px; padding: 11px; border: none; border-radius: 10px;
+      background: var(--primary); color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+    }
+    .btn-secondary {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+      background: #fff; color: var(--text); font-size: 0.85rem; cursor: pointer;
+    }
+    .price-box {
+      background: var(--primary-light); border: 1px solid #f3cfe6; border-radius: 12px;
+      padding: 12px; margin-top: 10px;
+    }
+    .price-big { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin: 4px 0; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .recipe-row { display: grid; grid-template-columns: 2fr 1fr auto; gap: 8px; align-items: center; margin-top: 8px; }
+    .status { font-size: 0.82rem; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; background: #eef6ff; color: #1d4ed8; }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 20;
+    }
+    nav.bottom-nav button {
+      border: none; background: none; padding: 10px 4px; font-size: 0.78rem; color: var(--muted); cursor: pointer;
+    }
+    nav.bottom-nav button.active { color: var(--primary); font-weight: 700; border-top: 2px solid var(--primary); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Studio Preço</h1>
+    <button class="btn-sync" onclick="syncFromSheet()">Atualizar</button>
+  </header>
+
+  <div class="container">
+    <div id="statusBar" class="status">Modo teste local ativo. Configure a URL e o PIN na aba Planilha.</div>
+
+    <section id="tab-calc">
+      <div class="card">
+        <h2>Calcular Preço do Serviço</h2>
+        <label for="calcServiceSelect">Escolha o procedimento</label>
+        <select id="calcServiceSelect" onchange="renderCalculation()"></select>
+        <div id="calcResult" class="price-box"></div>
+      </div>
+    </section>
+
+    <section id="tab-recipe" class="hidden">
+      <div class="card">
+        <h2>Vincular Produtos ao Serviço</h2>
+        <label for="recipeServiceSelect">Serviço</label>
+        <select id="recipeServiceSelect" onchange="renderRecipeEditor()"></select>
+        <div id="recipeItemsContainer"></div>
+        <button class="btn-secondary" style="margin-top:10px; width:100%;" onclick="addRecipeRow()">+ Adicionar produto à receita</button>
+        <button class="btn-primary" onclick="saveRecipe()">Salvar Receita na Planilha</button>
+      </div>
+    </section>
+
+    <section id="tab-catalog" class="hidden">
+      <div class="card">
+        <h2>Cadastrar / Alterar Produto</h2>
+        <div class="grid-2">
+          <div><label>ID</label><input id="prodId" placeholder="Ex: P13" /></div>
+          <div><label>Unidade</label>
+            <select id="prodUnit">
+              <option value="ml">ml</option>
+              <option value="mg">mg</option>
+              <option value="un.">un.</option>
+            </select>
+          </div>
+        </div>
+        <label>Nome do Produto</label><input id="prodName" placeholder="Ex: anestésico em gel" />
+        <div class="grid-2">
+          <div><label>Qtd. Embalagem</label><input id="prodQty" type="number" step="any" placeholder="30" /></div>
+          <div><label>Preço Total (R$)</label><input id="prodPrice" type="number" step="any" placeholder="90.00" /></div>
+        </div>
+        <button class="btn-primary" onclick="saveProduct()">Salvar Produto</button>
+      </div>
+
+      <div class="card">
+        <h2>Cadastrar / Alterar Serviço</h2>
+        <div class="grid-2">
+          <div><label>ID</label><input id="servId" placeholder="Ex: S05" /></div>
+          <div><label>Tempo Estimado (min)</label><input id="servMin" type="number" placeholder="60" /></div>
+        </div>
+        <label>Nome do Serviço</label><input id="servName" placeholder="Ex: Brow Lamination" />
+        <div class="grid-2">
+          <div><label>Custo Mão de Obra (R$)</label><input id="servLabor" type="number" step="any" placeholder="60.00" /></div>
+          <div><label>Impostos (%)</label><input id="servTax" type="number" step="any" value="6" /></div>
+        </div>
+        <label>Margem de Lucro (%)</label><input id="servMargin" type="number" step="any" value="50" />
+        <button class="btn-primary" onclick="saveService()">Salvar Serviço</button>
+      </div>
+    </section>
+
+    <section id="tab-config" class="hidden">
+      <div class="card">
+        <h2>Conexão Google Planilha</h2>
+        <label for="scriptUrlInput">URL do App da Web (Google Apps Script)</label>
+        <input id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        <label for="pinInput">PIN de Acesso</label>
+        <input id="pinInput" type="password" placeholder="Digite o PIN do studio" autocomplete="off" />
+        <button class="btn-primary" onclick="saveConfigAndSync()">Salvar Conexão e Sincronizar</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button id="nav-calc" class="active" onclick="switchTab('calc')">Preço</button>
+    <button id="nav-recipe" onclick="switchTab('recipe')">Receita</button>
+    <button id="nav-catalog" onclick="switchTab('catalog')">Cadastros</button>
+    <button id="nav-config" onclick="switchTab('config')">Planilha</button>
+  </nav>
+
+  <script>
+    const DEFAULT_SCRIPT_URL = '';
+    const DEFAULT_PIN = '';
+
+    let state = {
+      scriptUrl: localStorage.getItem('studio_script_url') || DEFAULT_SCRIPT_URL,
+      pin: localStorage.getItem('studio_pin') || DEFAULT_PIN,
+      products: [
+        { ID: 'P01', Nome: 'Pigmento Orgânico Castanho', 'Unidade de Medida': 'ml', Quantidade: 15, 'Preço Total': 145 },
+        { ID: 'P02', Nome: 'Lâmina Tebori Descartável', 'Unidade de Medida': 'un.', Quantidade: 10, 'Preço Total': 45 },
+        { ID: 'P03', Nome: 'Anestésico Tópico Creme', 'Unidade de Medida': 'mg', Quantidade: 10000, 'Preço Total': 85 }
+      ],
+      services: [
+        { ID: 'S01', 'Nome do Serviço': 'Micropigmentação de Sobrancelhas', 'Tempo Estimado (min)': 120, 'Custo Mão de Obra': 120, 'Impostos (%)': 6, 'Margem de Lucro (%)': 50 }
+      ],
+      recipes: [
+        { ID_Serviço: 'S01', ID_Produto: 'P01', 'Quantidade Usada': 1.5 },
+        { ID_Serviço: 'S01', ID_Produto: 'P02', 'Quantidade Usada': 1 },
+        { ID_Serviço: 'S01', ID_Produto: 'P03', 'Quantidade Usada': 2000 }
+      ]
+    };
+
+    document.getElementById('scriptUrlInput').value = state.scriptUrl;
+    document.getElementById('pinInput').value = state.pin;
+
+    function setStatus(msg) {
+      document.getElementById('statusBar').textContent = msg;
+    }
+
+    function switchTab(tab) {
+      ['calc', 'recipe', 'catalog', 'config'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      refreshSelects();
+      if (tab === 'calc') renderCalculation();
+      if (tab === 'recipe') renderRecipeEditor();
+    }
+
+    function refreshSelects() {
+      const calcSel = document.getElementById('calcServiceSelect');
+      const recSel = document.getElementById('recipeServiceSelect');
+      const prevCalc = calcSel.value;
+      const prevRec = recSel.value;
+
+      const optionsHtml = state.services.map(s =>
+        `<option value="${s.ID}">${s.ID} - ${s['Nome do Serviço']}</option>`
+      ).join('');
+
+      calcSel.innerHTML = optionsHtml;
+      recSel.innerHTML = optionsHtml;
+
+      if (prevCalc) calcSel.value = prevCalc;
+      if (prevRec) recSel.value = prevRec;
+    }
+
+    function getUnitCost(prod) {
+      const qty = Number(prod.Quantidade) || 1;
+      const price = Number(prod['Preço Total']) || 0;
+      return price / qty;
+    }
+
+    function renderCalculation() {
+      const serviceId = document.getElementById('calcServiceSelect').value;
+      const service = state.services.find(s => String(s.ID) === String(serviceId));
+      const box = document.getElementById('calcResult');
+      if (!service) {
+        box.innerHTML = '<p class="muted">Cadastre um serviço para calcular.</p>';
+        return;
+      }
+
+      const serviceRecipes = state.recipes.filter(r => String(r.ID_Serviço) === String(service.ID));
+      let suppliesCost = 0;
+      let linesHtml = '';
+
+      serviceRecipes.forEach(r => {
+        const prod = state.products.find(p => String(p.ID) === String(r.ID_Produto));
+        if (!prod) return;
+        const unitCost = getUnitCost(prod);
+        const used = Number(r['Quantidade Usada']) || 0;
+        const itemCost = unitCost * used;
+        suppliesCost += itemCost;
+        linesHtml += `<div>• ${prod.Nome} (${used} ${prod['Unidade de Medida']}): <strong>R$ ${itemCost.toFixed(2)}</strong></div>`;
+      });
+
+      const labor = Number(service['Custo Mão de Obra']) || 0;
+      const baseCost = suppliesCost + labor;
+      const taxPct = Number(service['Impostos (%)']) || 0;
+      const marginPct = Number(service['Margem de Lucro (%)']) || 0;
+      const divisor = 1 - ((taxPct + marginPct) / 100);
+      const suggestedPrice = divisor > 0 ? baseCost / divisor : baseCost;
+
+      box.innerHTML = `
+        <div class="muted">Custo de Insumos: R$ ${suppliesCost.toFixed(2)} | Mão de Obra: R$ ${labor.toFixed(2)}</div>
+        <div class="muted">Custo Base Total: <strong>R$ ${baseCost.toFixed(2)}</strong></div>
+        <div class="price-big">Preço Sugerido: R$ ${suggestedPrice.toFixed(2)}</div>
+        <div style="margin-top:8px; font-size:0.88rem;">${linesHtml || '<span class="muted">Sem produtos vinculados ainda.</span>'}</div>
+      `;
+    }
+
+    function renderRecipeEditor() {
+      const serviceId = document.getElementById('recipeServiceSelect').value;
+      const container = document.getElementById('recipeItemsContainer');
+      const items = state.recipes.filter(r => String(r.ID_Serviço) === String(serviceId));
+
+      container.innerHTML = '';
+      if (!items.length) {
+        addRecipeRow('', '');
+      } else {
+        items.forEach(i => addRecipeRow(i.ID_Produto, i['Quantidade Usada']));
+      }
+    }
+
+    function addRecipeRow(selectedProdId = '', qtyVal = '') {
+      const container = document.getElementById('recipeItemsContainer');
+      const row = document.createElement('div');
+      row.className = 'recipe-row';
+
+      const prodOptions = state.products.map(p =>
+        `<option value="${p.ID}" ${String(p.ID) === String(selectedProdId) ? 'selected' : ''}>${p.Nome} (${p['Unidade de Medida']})</option>`
+      ).join('');
+
+      row.innerHTML = `
+        <select class="rec-prod">${prodOptions}</select>
+        <input class="rec-qty" type="number" step="any" placeholder="Qtd" value="${qtyVal}" />
+        <button class="btn-secondary" onclick="this.parentElement.remove()">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    async function saveRecipe() {
+      const serviceId = document.getElementById('recipeServiceSelect').value;
+      const rows = [...document.querySelectorAll('#recipeItemsContainer .recipe-row')];
+      const items = rows.map(r => ({
+        productId: r.querySelector('.rec-prod').value,
+        quantityUsed: Number(r.querySelector('.rec-qty').value)
+      })).filter(i => i.productId && i.quantityUsed > 0);
+
+      state.recipes = state.recipes.filter(r => String(r.ID_Serviço) !== String(serviceId));
+      items.forEach(i => state.recipes.push({
+        ID_Serviço: serviceId,
+        ID_Produto: i.productId,
+        'Quantidade Usada': i.quantityUsed
+      }));
+
+      renderCalculation();
+      await postToSheet({ action: 'saveRecipe', serviceId, items });
+    }
+
+    async function saveProduct() {
+      const data = {
+        id: document.getElementById('prodId').value.trim(),
+        name: document.getElementById('prodName').value.trim(),
+        unit: document.getElementById('prodUnit').value,
+        quantity: Number(document.getElementById('prodQty').value),
+        totalPrice: Number(document.getElementById('prodPrice').value)
+      };
+      if (!data.id || !data.name) return alert('Preencha ID e Nome do produto.');
+
+      const existingIdx = state.products.findIndex(p => String(p.ID) === data.id);
+      const mapped = { ID: data.id, Nome: data.name, 'Unidade de Medida': data.unit, Quantidade: data.quantity, 'Preço Total': data.totalPrice };
+      if (existingIdx >= 0) state.products[existingIdx] = mapped;
+      else state.products.push(mapped);
+
+      renderRecipeEditor();
+      await postToSheet({ action: 'upsertProduct', data });
+    }
+
+    async function saveService() {
+      const data = {
+        id: document.getElementById('servId').value.trim(),
+        name: document.getElementById('servName').value.trim(),
+        minutes: Number(document.getElementById('servMin').value),
+        laborCost: Number(document.getElementById('servLabor').value),
+        taxPercent: Number(document.getElementById('servTax').value),
+        marginPercent: Number(document.getElementById('servMargin').value)
+      };
+      if (!data.id || !data.name) return alert('Preencha ID e Nome do serviço.');
+
+      const existingIdx = state.services.findIndex(s => String(s.ID) === data.id);
+      const mapped = {
+        ID: data.id,
+        'Nome do Serviço': data.name,
+        'Tempo Estimado (min)': data.minutes,
+        'Custo Mão de Obra': data.laborCost,
+        'Impostos (%)': data.taxPercent,
+        'Margem de Lucro (%)': data.marginPercent
+      };
+      if (existingIdx >= 0) state.services[existingIdx] = mapped;
+      else state.services.push(mapped);
+
+      refreshSelects();
+      renderCalculation();
+      await postToSheet({ action: 'upsertService', data });
+    }
+
+    async function saveConfigAndSync() {
+      state.scriptUrl = document.getElementById('scriptUrlInput').value.trim();
+      state.pin = document.getElementById('pinInput').value.trim();
+      localStorage.setItem('studio_script_url', state.scriptUrl);
+      localStorage.setItem('studio_pin', state.pin);
+      await syncFromSheet();
+    }
+
+    async function syncFromSheet() {
+      if (!state.scriptUrl) {
+        setStatus('Sem URL configurada — exibindo dados de teste locais.');
+        refreshSelects();
+        renderCalculation();
+        return;
+      }
+      setStatus('Sincronizando com a planilha Google...');
+      try {
+        const sep = state.scriptUrl.includes('?') ? '&' : '?';
+        const urlWithPin = `${state.scriptUrl}${sep}pin=${encodeURIComponent(state.pin)}`;
+        const res = await fetch(urlWithPin);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Erro ao ler planilha');
+        state.products = json.products || [];
+        state.services = json.services || [];
+        state.recipes = json.recipes || [];
+        refreshSelects();
+        renderCalculation();
+        setStatus('Sincronizado com a planilha Google.');
+      } catch (err) {
+        setStatus('Falha na leitura: ' + err.message);
+      }
+    }
+
+    async function postToSheet(payload) {
+      if (!state.scriptUrl) {
+        setStatus('Salvo localmente (configure URL e PIN na aba Planilha para gravar na nuvem).');
+        return;
+      }
+      setStatus('Enviando alterações para a planilha...');
+      try {
+        await fetch(state.scriptUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ ...payload, pin: state.pin })
+        });
+        setStatus('Alteração enviada para a planilha Google.');
+      } catch (err) {
+        setStatus('Erro ao enviar: ' + err.message);
+      }
+    }
+
+    refreshSelects();
+    renderCalculation();
+    if (state.scriptUrl) syncFromSheet();
+  </script>
+</body>
+</html>
