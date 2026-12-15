@@ -2,404 +2,1910 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Precificação Studio</title>
-  <style>
-    :root {
-      --bg: #f8f6f9;
-      --card: #ffffff;
-      --primary: #7c2d64;
-      --primary-light: #fdf2f8;
-      --text: #1f1a24;
-      --muted: #6b6275;
-      --border: #e6e0eb;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
-    header {
-      background: var(--primary); color: #fff; padding: 16px;
-      position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
-    }
-    header h1 { margin: 0; font-size: 1.1rem; }
-    .btn-sync {
-      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35);
-      padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
-    }
-    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .card h2 { margin: 0 0 10px; font-size: 1rem; color: var(--primary); }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 8px; margin-bottom: 4px; }
-    input, select {
-      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px;
-      font-size: 0.95rem; background: #fff;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-primary {
-      width: 100%; margin-top: 12px; padding: 11px; border: none; border-radius: 10px;
-      background: var(--primary); color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer;
-    }
-    .btn-secondary {
-      padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
-      background: #fff; color: var(--text); font-size: 0.85rem; cursor: pointer;
-    }
-    .price-box {
-      background: var(--primary-light); border: 1px solid #f3cfe6; border-radius: 12px;
-      padding: 12px; margin-top: 10px;
-    }
-    .price-big { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin: 4px 0; }
-    .muted { color: var(--muted); font-size: 0.85rem; }
-    .recipe-row { display: grid; grid-template-columns: 2fr 1fr auto; gap: 8px; align-items: center; margin-top: 8px; }
-    .status { font-size: 0.82rem; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; background: #eef6ff; color: #1d4ed8; }
-    nav.bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 20;
-    }
-    nav.bottom-nav button {
-      border: none; background: none; padding: 10px 4px; font-size: 0.78rem; color: var(--muted); cursor: pointer;
-    }
-    nav.bottom-nav button.active { color: var(--primary); font-weight: 700; border-top: 2px solid var(--primary); }
-    .hidden { display: none; }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>Studio Preço</h1>
-    <button class="btn-sync" onclick="syncFromSheet()">Atualizar</button>
-  </header>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rafaela Lopes — Micropigmentadora e Esteticista</title>
 
-  <div class="container">
-    <div id="statusBar" class="status">Modo teste local ativo. Configure a URL e o PIN na aba Planilha.</div>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-    <section id="tab-calc">
-      <div class="card">
-        <h2>Calcular Preço do Serviço</h2>
-        <label for="calcServiceSelect">Escolha o procedimento</label>
-        <select id="calcServiceSelect" onchange="renderCalculation()"></select>
-        <div id="calcResult" class="price-box"></div>
-      </div>
-    </section>
-
-    <section id="tab-recipe" class="hidden">
-      <div class="card">
-        <h2>Vincular Produtos ao Serviço</h2>
-        <label for="recipeServiceSelect">Serviço</label>
-        <select id="recipeServiceSelect" onchange="renderRecipeEditor()"></select>
-        <div id="recipeItemsContainer"></div>
-        <button class="btn-secondary" style="margin-top:10px; width:100%;" onclick="addRecipeRow()">+ Adicionar produto à receita</button>
-        <button class="btn-primary" onclick="saveRecipe()">Salvar Receita na Planilha</button>
-      </div>
-    </section>
-
-    <section id="tab-catalog" class="hidden">
-      <div class="card">
-        <h2>Cadastrar / Alterar Produto</h2>
-        <div class="grid-2">
-          <div><label>ID</label><input id="prodId" placeholder="Ex: P13" /></div>
-          <div><label>Unidade</label>
-            <select id="prodUnit">
-              <option value="ml">ml</option>
-              <option value="mg">mg</option>
-              <option value="un.">un.</option>
-            </select>
-          </div>
-        </div>
-        <label>Nome do Produto</label><input id="prodName" placeholder="Ex: anestésico em gel" />
-        <div class="grid-2">
-          <div><label>Qtd. Embalagem</label><input id="prodQty" type="number" step="any" placeholder="30" /></div>
-          <div><label>Preço Total (R$)</label><input id="prodPrice" type="number" step="any" placeholder="90.00" /></div>
-        </div>
-        <button class="btn-primary" onclick="saveProduct()">Salvar Produto</button>
-      </div>
-
-      <div class="card">
-        <h2>Cadastrar / Alterar Serviço</h2>
-        <div class="grid-2">
-          <div><label>ID</label><input id="servId" placeholder="Ex: S05" /></div>
-          <div><label>Tempo Estimado (min)</label><input id="servMin" type="number" placeholder="60" /></div>
-        </div>
-        <label>Nome do Serviço</label><input id="servName" placeholder="Ex: Brow Lamination" />
-        <div class="grid-2">
-          <div><label>Custo Mão de Obra (R$)</label><input id="servLabor" type="number" step="any" placeholder="60.00" /></div>
-          <div><label>Impostos (%)</label><input id="servTax" type="number" step="any" value="6" /></div>
-        </div>
-        <label>Margem de Lucro (%)</label><input id="servMargin" type="number" step="any" value="50" />
-        <button class="btn-primary" onclick="saveService()">Salvar Serviço</button>
-      </div>
-    </section>
-
-    <section id="tab-config" class="hidden">
-      <div class="card">
-        <h2>Conexão Google Planilha</h2>
-        <label for="scriptUrlInput">URL do App da Web (Google Apps Script)</label>
-        <input id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-        <label for="pinInput">PIN de Acesso</label>
-        <input id="pinInput" type="password" placeholder="Digite o PIN do studio" autocomplete="off" />
-        <button class="btn-primary" onclick="saveConfigAndSync()">Salvar Conexão e Sincronizar</button>
-      </div>
-    </section>
-  </div>
-
-  <nav class="bottom-nav">
-    <button id="nav-calc" class="active" onclick="switchTab('calc')">Preço</button>
-    <button id="nav-recipe" onclick="switchTab('recipe')">Receita</button>
-    <button id="nav-catalog" onclick="switchTab('catalog')">Cadastros</button>
-    <button id="nav-config" onclick="switchTab('config')">Planilha</button>
-  </nav>
+  <!-- Google Fonts: Inter + Alex Brush / Great Vibes para reforço caligráfico e legibilidade -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <script>
-    const DEFAULT_SCRIPT_URL = '';
-    const DEFAULT_PIN = '';
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush: {
+              50: '#FDF6F8',
+              100: '#FCEFF2',
+              200: '#F9E8EC',
+              300: '#F4D5DD',
+              400: '#EBBBC9',
+              500: '#D897AB'
+            },
+            ink: {
+              900: '#141112',
+              800: '#1E1A1B',
+              700: '#2C2628',
+              600: '#473F42',
+              500: '#6B6064'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            script: ['"Alex Brush"', 'cursive']
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(20, 17, 18, 0.08)',
+            card: '0 6px 22px -6px rgba(20, 17, 18, 0.07)',
+            ink: '0 10px 24px -8px rgba(20, 17, 18, 0.28)'
+          }
+        }
+      }
+    };
+  </script>
 
-    let state = {
-      scriptUrl: localStorage.getItem('studio_script_url') || DEFAULT_SCRIPT_URL,
-      pin: localStorage.getItem('studio_pin') || DEFAULT_PIN,
+  <style>
+    :root {
+      --bg-blush: #F9E8EC;
+      --bg-blush-soft: #FCEFF2;
+      --blush-accent: #F4D5DD;
+      --ink-primary: #141112;
+      --ink-secondary: #1E1A1B;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-blush);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Fundo em rosa suave com textura editorial sutil */
+    .app-canvas {
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(255, 255, 255, 0.72) 0%, rgba(252, 239, 242, 0.4) 44%, rgba(244, 213, 221, 0.42) 100%),
+        var(--bg-blush);
+      position: relative;
+    }
+
+    /* Marca d'água esmaecida da logo original em todas as telas */
+    .logo-watermark {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      overflow: hidden;
+    }
+
+    .logo-watermark-inner {
+      width: min(92vw, 560px);
+      opacity: 0.08;
+      transition: opacity 0.35s ease;
+    }
+
+    /* Exibe a imagem original da logo sem alterações de cor, recorte ou distorção */
+    .logo-original-img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      mix-blend-mode: multiply;
+    }
+
+    /* Animação inicial suave da logo original (sem alterar ou distorcer a imagem) */
+    .splash-logo-entrance {
+      opacity: 0;
+      transform: translateY(14px) scale(0.94);
+      animation: smoothLogoEntrance 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+    }
+
+    @keyframes smoothLogoEntrance {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .replay-splash-anim .splash-logo-entrance {
+      animation: none;
+    }
+
+    /* Transição suave entre telas */
+    .screen-enter {
+      animation: screenFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Custom scrollbar discreto */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(20, 17, 18, 0.16);
+      border-radius: 9999px;
+    }
+  </style>
+
+  <script>
+    /**
+     * Caso o arquivo da logo ainda não esteja na pasta (ex.: na prévia isolada do chat),
+     * exibe uma assinatura tipográfica limpa sem quebrar a animação inicial.
+     * Assim que o PNG estiver na mesma pasta do index.html, a imagem original aparece intacta.
+     */
+    function handleLogoFallback(imgEl, slot) {
+      if (!imgEl) return;
+      imgEl.classList.add('hidden');
+      if (slot === 'splash') {
+        const splashFallback = document.getElementById('splashFallbackBanner');
+        if (splashFallback) splashFallback.classList.remove('hidden');
+      }
+      if (slot === 'header') {
+        const fallbackTitle = document.getElementById('headerFallbackTitle');
+        if (fallbackTitle) fallbackTitle.classList.remove('hidden');
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Marca d'água esmaecida da logo original em todas as páginas -->
+  <div id="globalWatermark" class="logo-watermark" aria-hidden="true">
+    <div id="watermarkBox" class="logo-watermark-inner">
+      <img
+        id="watermarkLogoImg"
+        src="./Logo Rafaela Lopes-preto_3.png"
+        onerror="handleLogoFallback(this, 'watermark')"
+        class="logo-original-img"
+        alt="Marca d'água Rafaela Lopes"
+      />
+    </div>
+  </div>
+
+  <!-- Toast / Mensagem de feedback sem alert() -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,440px)] hidden">
+    <div id="toastCard" class="rounded-2xl px-4 py-3 shadow-ink border border-ink-900/15 bg-ink-900 text-blush-50 text-sm font-medium flex items-center justify-between gap-3">
+      <span id="toastText">Mensagem</span>
+      <button type="button" onclick="hideToast()" class="text-blush-200 hover:text-white text-xs uppercase tracking-wider font-semibold px-2 py-1 rounded-lg">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. TELA DE ABERTURA / SPLASH SCREEN COM ANIMAÇÃO SUAVE DA LOGO REAL   -->
+  <!-- ===================================================================== -->
+  <section
+    id="splashScreen"
+    onclick="finishSplash(true)"
+    class="fixed inset-0 z-40 flex flex-col items-center justify-between px-5 py-7 app-canvas cursor-pointer"
+  >
+    <div class="w-full max-w-md flex items-center justify-between z-10" onclick="event.stopPropagation()">
+      <span class="text-[11px] uppercase tracking-[0.22em] text-ink-600 font-medium">
+        Studio Preço
+      </span>
+      <button
+        type="button"
+        id="btnSkipSplash"
+        onclick="finishSplash(true)"
+        class="px-3.5 py-2 rounded-full text-xs font-semibold bg-white/75 hover:bg-white text-ink-900 border border-ink-900/15 shadow-sm transition active:scale-95"
+      >
+        Entrar →
+      </button>
+    </div>
+
+    <!-- Área central com a imagem original da logo em animação suave -->
+    <div class="w-full max-w-lg flex flex-col items-center justify-center my-auto z-10 px-2">
+      <div id="splashLogoContainer" class="w-full py-4 sm:py-6 flex flex-col items-center justify-center">
+        <img
+          id="splashLogoImg"
+          src="./Logo Rafaela Lopes-preto_2.png"
+          onerror="handleLogoFallback(this, 'splash')"
+          alt="Rafaela Lopes - Micropigmentadora e Esteticista"
+          class="splash-logo-entrance logo-original-img max-h-[240px] sm:max-h-[280px] mx-auto"
+        />
+
+        <!-- Aviso discreto apenas se o PNG ainda não tiver sido colocado na pasta ou selecionado -->
+        <div
+          id="splashMissingNotice"
+          onclick="event.stopPropagation()"
+          class="hidden splash-logo-entrance rounded-3xl bg-white/85 border border-ink-900/15 p-5 text-center space-y-3 shadow-card max-w-sm"
+        >
+          <p class="text-xs sm:text-sm font-semibold text-ink-900">
+            Selecione o arquivo original <span class="underline">Logo Rafaela Lopes-preto_2.png</span> para visualizar a abertura com a logo oficial intacta:
+          </p>
+          <label class="inline-block px-4 py-2.5 rounded-2xl bg-ink-900 hover:bg-ink-800 text-blush-50 text-xs font-semibold cursor-pointer shadow-ink transition">
+            Carregar Logo Original (.png)
+            <input
+    <!-- Área central com a imagem original da logo em animação suave (3s) -->
+    <div class="w-full max-w-lg flex flex-col items-center justify-center my-auto z-10 px-2">
+      <div id="splashLogoContainer" class="w-full py-4 sm:py-6 flex flex-col items-center justify-center">
+        <img
+          id="splashLogoImg"
+          src="./Logo Rafaela Lopes-preto_3.png"
+          onerror="handleLogoFallback(this, 'splash')"
+          alt="Rafaela Lopes - Micropigmentadora e Esteticista"
+          class="splash-logo-entrance logo-original-img max-h-[240px] sm:max-h-[280px] mx-auto"
+        />
+
+        <!-- Exibido apenas quando o PNG local ainda não está na pasta (ex.: prévia isolada) -->
+        <div id="splashFallbackBanner" class="hidden splash-logo-entrance text-center px-6 py-8">
+          <p class="font-script text-5xl sm:text-6xl text-ink-900 leading-none">
+            Rafaela Lopes
+          </p>
+          <p class="mt-3 text-[11px] sm:text-xs uppercase tracking-[0.26em] text-ink-800 font-medium">
+            Micropigmentadora e Esteticista
+          </p>
+        </div>
+      </div>
+
+      <p class="mt-3 text-xs text-ink-600/85 text-center tracking-wide">
+        Toque na tela para abrir o menu
+      </p>
+    </div>
+
+    <div class="w-full max-w-md flex items-center justify-center gap-3 z-10" onclick="event.stopPropagation()">
+      <button
+        type="button"
+        onclick="replaySplashAnimation()"
+        class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15 transition active:scale-95"
+      >
+        ↺ Rever abertura
+      </button>
+      <button
+        type="button"
+        onclick="finishSplash(true)"
+        class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-ink-900 hover:bg-ink-800 text-blush-50 shadow-ink transition active:scale-95"
+      >
+        Abrir menu principal
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. APLICAÇÃO PRINCIPAL (INÍCIO, PREÇO, CADASTROS, SINCRONIZAR)      -->
+  <!-- ===================================================================== -->
+  <div id="mainApp" class="app-canvas flex flex-col justify-between pb-24 sm:pb-8">
+    <!-- Cabeçalho superior fixo/responsivo -->
+    <header class="sticky top-0 z-20 backdrop-blur-md bg-blush-200/85 border-b border-ink-900/10">
+      <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onclick="navigateTo('home')"
+          class="flex items-center gap-2.5 min-w-0 text-left group"
+          title="Voltar ao Menu Principal"
+        >
+          <img
+            id="headerLogoImg"
+            src="./Logo Rafaela Lopes-preto_3.png"
+            onerror="handleLogoFallback(this, 'header')"
+            alt="Rafaela Lopes"
+            class="h-10 sm:h-11 w-auto object-contain logo-original-img shrink-0"
+          />
+          <div id="headerFallbackTitle" class="hidden min-w-0">
+            <span class="block text-sm font-bold text-ink-900 truncate">Rafaela Lopes</span>
+            <span class="block text-[10px] text-ink-600 truncate">Micropigmentadora e Esteticista</span>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Indicador de status de conexão -->
+          <button
+            type="button"
+            onclick="navigateTo('sync')"
+            id="headerSyncBadge"
+            class="px-2.5 py-1.5 rounded-full text-[11px] font-medium border transition flex items-center gap-1.5 bg-white/80 text-ink-800 border-ink-900/15 hover:bg-white"
+          >
+            <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="headerSyncLabel">Local / Demo</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openSplashPreview()"
+            class="px-2.5 py-1.5 rounded-xl bg-white/75 hover:bg-white text-ink-900 border border-ink-900/10 text-[11px] font-semibold transition active:scale-95 flex items-center gap-1"
+            title="Rever animação de abertura"
+            aria-label="Rever animação de abertura"
+          >
+            <span>↺</span>
+            <span class="hidden sm:inline">Rever abertura</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Conteúdo principal das telas -->
+    <main class="relative z-10 flex-1 w-full max-w-3xl mx-auto px-4 pt-5 pb-6">
+
+      <!-- ================================================================= -->
+      <!-- TELA INICIAL / MENU PRINCIPAL ("INÍCIO")                          -->
+      <!-- ================================================================= -->
+      <section id="screen-home" class="screen-enter space-y-5">
+        <!-- Cartão de boas-vindas com a logo em destaque suave -->
+        <div class="rounded-3xl bg-white/75 backdrop-blur-xs border border-ink-900/10 p-5 sm:p-6 shadow-card">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-blush-300/70 text-ink-900 mb-2">
+                Menu Principal
+              </span>
+              <h2 class="text-xl sm:text-2xl font-bold text-ink-900 tracking-tight">
+                Gestão e Precificação do Studio
+              </h2>
+              <p class="text-xs sm:text-sm text-ink-600 mt-1">
+                Escolha uma área abaixo para calcular preços sugeridos, cadastrar produtos e receitas ou sincronizar com a planilha.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-3 sm:flex-col sm:items-end shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-ink-900/10">
+              <div class="text-left sm:text-right">
+                <span class="block text-[11px] text-ink-600">Serviços ativos</span>
+                <span id="homeServicesCount" class="text-lg font-bold text-ink-900">4</span>
+              </div>
+              <div class="h-6 w-px sm:h-px sm:w-16 bg-ink-900/10"></div>
+              <div class="text-left sm:text-right">
+                <span class="block text-[11px] text-ink-600">Produtos cadastrados</span>
+                <span id="homeProductsCount" class="text-lg font-bold text-ink-900">6</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Menu principal com 3 grandes botões/cards solicitados -->
+        <div class="grid grid-cols-1 gap-4">
+          <!-- 1. PREÇO -->
+          <button
+            type="button"
+            onclick="navigateTo('price')"
+            class="group w-full text-left rounded-3xl bg-ink-900 hover:bg-ink-800 text-blush-50 p-5 sm:p-6 shadow-ink transition active:scale-[0.99] flex items-center justify-between gap-4"
+          >
+            <div class="flex items-start sm:items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-blush-200 text-ink-900 flex items-center justify-center shrink-0 font-bold text-lg shadow-sm">
+                R$
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-lg font-bold text-white">Preço</h3>
+                  <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-blush-300/20 text-blush-200 font-medium">
+                    Calculadora
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-blush-200/85 mt-1">
+                  Verificar o preço sugerido dos serviços, custo de insumos vinculados e margem de lucro.
+                </p>
+              </div>
+            </div>
+            <span class="w-10 h-10 rounded-full bg-white/10 group-hover:bg-white/20 flex items-center justify-center text-blush-100 text-lg shrink-0 transition">
+              →
+            </span>
+          </button>
+
+          <!-- 2. CADASTROS -->
+          <button
+            type="button"
+            onclick="navigateTo('registrations')"
+            class="group w-full text-left rounded-3xl bg-white/80 hover:bg-white text-ink-900 border border-ink-900/12 p-5 sm:p-6 shadow-card transition active:scale-[0.99] flex items-center justify-between gap-4"
+          >
+            <div class="flex items-start sm:items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-blush-300 text-ink-900 flex items-center justify-center shrink-0 font-bold text-lg">
+                +
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-lg font-bold text-ink-900">Cadastros</h3>
+                  <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-blush-200 text-ink-800 font-medium">
+                    Produtos & Vínculos
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-ink-600 mt-1">
+                  Cadastrar novo produto e vincular produtos ao serviço para compor o custo por sessão.
+                </p>
+              </div>
+            </div>
+            <span class="w-10 h-10 rounded-full bg-blush-200 group-hover:bg-blush-300 flex items-center justify-center text-ink-900 text-lg shrink-0 transition">
+              →
+            </span>
+          </button>
+
+          <!-- 3. SINCRONIZAR -->
+          <button
+            type="button"
+            onclick="navigateTo('sync')"
+            class="group w-full text-left rounded-3xl bg-blush-100/90 hover:bg-blush-50 text-ink-900 border border-ink-900/15 p-5 sm:p-6 shadow-card transition active:scale-[0.99] flex items-center justify-between gap-4"
+          >
+            <div class="flex items-start sm:items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-white border border-ink-900/15 text-ink-900 flex items-center justify-center shrink-0 font-bold text-lg">
+                ⇄
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-lg font-bold text-ink-900">Sincronizar</h3>
+                  <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-ink-900 text-blush-100 font-medium">
+                    PIN & Planilha
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-ink-600 mt-1">
+                  Conectar à URL do Google Apps Script, validar o PIN de acesso e sincronizar dados.
+                </p>
+              </div>
+            </div>
+            <span class="w-10 h-10 rounded-full bg-white border border-ink-900/10 group-hover:bg-blush-200 flex items-center justify-center text-ink-900 text-lg shrink-0 transition">
+              →
+            </span>
+          </button>
+        </div>
+
+        <!-- Resumo rápido de serviços -->
+        <div class="rounded-3xl bg-white/65 border border-ink-900/10 p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-ink-700">
+              Prévia de Preços Sugeridos
+            </h4>
+            <button type="button" onclick="navigateTo('price')" class="text-xs font-semibold text-ink-900 underline underline-offset-4">
+              Ver calculadora completa
+            </button>
+          </div>
+          <div id="homeQuickPrices" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TELA PREÇO (CALCULADORA DE PREÇO SUGERIDO DO SERVIÇO)             -->
+      <!-- ================================================================= -->
+      <section id="screen-price" class="screen-enter hidden space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="navigateTo('home')"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15 transition active:scale-95"
+          >
+            ← Início
+          </button>
+          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">
+            Preço Sugerido
+          </span>
+        </div>
+
+        <div class="rounded-3xl bg-white/80 backdrop-blur-xs border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-5">
+          <div>
+            <h2 class="text-xl font-bold text-ink-900">Calculadora de Preço do Serviço</h2>
+            <p class="text-xs sm:text-sm text-ink-600 mt-1">
+              Selecione um procedimento e ajuste margem de lucro, taxa operacional e custo de sessão para visualizar o valor sugerido.
+            </p>
+          </div>
+
+          <!-- Seletor rápido de serviço -->
+          <div>
+            <label for="priceServiceSelect" class="block text-xs font-semibold uppercase tracking-wider text-ink-700 mb-2">
+              Serviço selecionado
+            </label>
+            <select
+              id="priceServiceSelect"
+              onchange="renderPriceCalculator()"
+              class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-3 text-sm font-medium text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+            ></select>
+          </div>
+
+          <!-- Cartão de destaque do preço sugerido -->
+          <div class="rounded-2xl bg-ink-900 text-blush-50 p-5 shadow-ink">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <span class="text-xs uppercase tracking-widest text-blush-200">Preço Sugerido</span>
+              <span id="priceProfitBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blush-300/20 text-blush-100">
+                Lucro estimado: R$ 0,00
+              </span>
+            </div>
+            <div id="suggestedPriceDisplay" class="text-3xl sm:text-4xl font-bold text-white mt-2 tracking-tight">
+              R$ 0,00
+            </div>
+            <p id="priceBreakdownSummary" class="text-xs text-blush-200/85 mt-2">
+              Baseado nos insumos vinculados e parâmetros atuais.
+            </p>
+          </div>
+
+          <!-- Controles de margem, estrutura/tempo e arredondamento -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-blush-50/90 border border-ink-900/10 p-4">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="marginSlider" class="text-xs font-semibold text-ink-900">
+                  Margem de Lucro (%)
+                </label>
+                <span id="marginValueLabel" class="text-sm font-bold text-ink-900">65%</span>
+              </div>
+              <input
+                id="marginSlider"
+                type="range"
+                min="10"
+                max="300"
+                step="5"
+                value="65"
+                oninput="syncMarginFromSlider()"
+                class="w-full accent-[#141112] cursor-pointer"
+              />
+              <div class="flex justify-between text-[11px] text-ink-500 mt-1">
+                <span>10%</span>
+                <span>150%</span>
+                <span>300%</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-blush-50/90 border border-ink-900/10 p-4">
+              <label for="overheadInput" class="block text-xs font-semibold text-ink-900 mb-1.5">
+                Custo Fixo / Hora / Estrutura (R$)
+              </label>
+              <input
+                id="overheadInput"
+                type="number"
+                min="0"
+                step="5"
+                value="35"
+                oninput="renderPriceCalculator()"
+                class="w-full rounded-xl bg-white border border-ink-900/15 px-3 py-2 text-sm font-semibold text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+              />
+              <span class="block text-[11px] text-ink-500 mt-1">
+                Cadeira, esterilização, energia e tempo profissional
+              </span>
+            </div>
+          </div>
+
+          <!-- Detalhamento de custos e insumos vinculados -->
+          <div class="space-y-3 pt-2 border-t border-ink-900/10">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-ink-900">Insumos Vinculados ao Serviço</h3>
+              <button
+                type="button"
+                onclick="openRegistrationSubscreen('link')"
+                class="text-xs font-semibold text-ink-900 underline underline-offset-4"
+              >
+                + Ajustar vínculos
+              </button>
+            </div>
+
+            <div id="priceLinkedItemsList" class="space-y-2"></div>
+
+            <div class="rounded-2xl bg-blush-100 border border-ink-900/10 p-4 space-y-1.5 text-xs sm:text-sm">
+              <div class="flex justify-between text-ink-700">
+                <span>Total de produtos / doses na sessão:</span>
+                <strong id="detailProductsCost" class="text-ink-900">R$ 0,00</strong>
+              </div>
+              <div class="flex justify-between text-ink-700">
+                <span>Custo fixo / estrutura por atendimento:</span>
+                <strong id="detailOverheadCost" class="text-ink-900">R$ 0,00</strong>
+              </div>
+              <div class="flex justify-between text-ink-900 font-semibold pt-1.5 border-t border-ink-900/10">
+                <span>Custo total da sessão:</span>
+                <strong id="detailTotalCost">R$ 0,00</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TELA CADASTROS (MENU COM CADASTRAR PRODUTO E VINCULAR AO SERVIÇO)  -->
+      <!-- ================================================================= -->
+      <section id="screen-registrations" class="screen-enter hidden space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="navigateTo('home')"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15 transition active:scale-95"
+          >
+            ← Início
+          </button>
+          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">
+            Cadastros
+          </span>
+        </div>
+
+        <!-- Menu interno da tela Cadastros -->
+        <div class="rounded-3xl bg-white/80 backdrop-blur-xs border border-ink-900/12 p-5 shadow-card">
+          <h2 class="text-xl font-bold text-ink-900">Central de Cadastros</h2>
+          <p class="text-xs sm:text-sm text-ink-600 mt-1">
+            Escolha entre cadastrar um novo produto ou vincular produtos às sessões de cada serviço.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+            <button
+              type="button"
+              id="tabBtnProduct"
+              onclick="openRegistrationSubscreen('product')"
+              class="rounded-2xl p-4 text-left border transition active:scale-[0.99] bg-ink-900 text-blush-50 border-ink-900 shadow-sm"
+            >
+              <div class="text-xs font-semibold uppercase tracking-wider opacity-80">Opção 1</div>
+              <div class="text-base font-bold mt-0.5">Cadastrar novo Produto</div>
+              <p class="text-xs opacity-80 mt-1">Pigmentos, anestésicos, lâminas, descartáveis e ativos.</p>
+            </button>
+
+            <button
+              type="button"
+              id="tabBtnLink"
+              onclick="openRegistrationSubscreen('link')"
+              class="rounded-2xl p-4 text-left border transition active:scale-[0.99] bg-blush-50 hover:bg-blush-100 text-ink-900 border-ink-900/15"
+            >
+              <div class="text-xs font-semibold uppercase tracking-wider text-ink-600">Opção 2</div>
+              <div class="text-base font-bold mt-0.5">Vincular Produtos ao Serviço</div>
+              <p class="text-xs text-ink-600 mt-1">Defina quantidades por atendimento e veja o custo ao vivo.</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUBTELA A: CADASTRAR NOVO PRODUTO -->
+        <div id="subscreen-product" class="rounded-3xl bg-white/85 backdrop-blur-xs border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-ink-900">Cadastrar novo Produto</h3>
+            <span class="text-[11px] px-2.5 py-1 rounded-full bg-blush-200 text-ink-900 font-semibold">
+              Custo Unitário Automático
+            </span>
+          </div>
+
+          <form id="productForm" onsubmit="handleSaveProduct(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="prodName" class="block text-xs font-semibold text-ink-800 mb-1.5">
+                  Nome do Produto *
+                </label>
+                <input
+                  id="prodName"
+                  type="text"
+                  required
+                  placeholder="Ex.: Pigmento Orgânico Ruby"
+                  class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+                />
+              </div>
+
+              <div>
+                <label for="prodCategory" class="block text-xs font-semibold text-ink-800 mb-1.5">
+                  Categoria
+                </label>
+                <select
+                  id="prodCategory"
+                  class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+                >
+                  <option value="Micropigmentação">Micropigmentação</option>
+                  <option value="Estética Facial">Estética Facial</option>
+                  <option value="Sobrancelhas & Cílios">Sobrancelhas & Cílios</option>
+                  <option value="Descartáveis & Biossegurança">Descartáveis & Biossegurança</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="prodPrice" class="block text-xs font-semibold text-ink-800 mb-1.5">
+                  Valor da Embalagem (R$) *
+                </label>
+                <input
+                  id="prodPrice"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  required
+                  placeholder="180.00"
+                  oninput="updateLiveUnitCostPreview()"
+                  class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+                />
+              </div>
+
+              <div>
+                <label for="prodYield" class="block text-xs font-semibold text-ink-800 mb-1.5">
+                  Rendimento (aplicações/doses) *
+                </label>
+                <input
+                  id="prodYield"
+                  type="number"
+                  min="1"
+                  step="1"
+                  required
+                  placeholder="30"
+                  oninput="updateLiveUnitCostPreview()"
+                  class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+                />
+              </div>
+
+              <div>
+                <label for="prodUnitLabel" class="block text-xs font-semibold text-ink-800 mb-1.5">
+                  Unidade de Medida
+                </label>
+                <input
+                  id="prodUnitLabel"
+                  type="text"
+                  value="aplicação"
+                  placeholder="aplicação, gota, ml..."
+                  class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+                />
+              </div>
+            </div>
+
+            <!-- Prévia do custo unitário -->
+            <div class="rounded-2xl bg-blush-100 border border-ink-900/10 px-4 py-3 flex items-center justify-between">
+              <span class="text-xs font-medium text-ink-700">Custo estimado por dose/aplicação:</span>
+              <strong id="liveUnitCostPreview" class="text-sm font-bold text-ink-900">R$ 0,00</strong>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-ink-900 hover:bg-ink-800 text-blush-50 text-sm font-semibold shadow-ink transition active:scale-[0.99]"
+            >
+              Salvar Produto
+            </button>
+          </form>
+
+          <!-- Lista de produtos cadastrados -->
+          <div class="pt-4 border-t border-ink-900/10">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-ink-700 mb-3">
+              Produtos Cadastrados
+            </h4>
+            <div id="registeredProductsList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- SUBTELA B: VINCULAR PRODUTOS AO SERVIÇO -->
+        <div id="subscreen-link" class="hidden rounded-3xl bg-white/85 backdrop-blur-xs border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold text-ink-900">Vincular Produtos ao Serviço</h3>
+              <p class="text-xs text-ink-600">Monte a ficha de consumo de cada procedimento.</p>
+            </div>
+          </div>
+
+          <!-- Criar novo serviço rapidamente se desejar -->
+          <div class="rounded-2xl bg-blush-50 border border-ink-900/10 p-3.5 flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="newServiceNameInput"
+              type="text"
+              placeholder="Novo serviço (ex.: Nanoblading, Dermaplaning...)"
+              class="flex-1 rounded-xl bg-white border border-ink-900/15 px-3.5 py-2 text-xs sm:text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+            />
+            <button
+              type="button"
+              onclick="handleAddService()"
+              class="px-4 py-2 rounded-xl bg-blush-300 hover:bg-blush-400 text-ink-900 text-xs sm:text-sm font-semibold transition active:scale-95 shrink-0"
+            >
+              + Criar Serviço
+            </button>
+          </div>
+
+          <!-- Escolher serviço para editar vínculos -->
+          <div>
+            <label for="linkServiceSelect" class="block text-xs font-semibold uppercase tracking-wider text-ink-700 mb-1.5">
+              Serviço a configurar
+            </label>
+            <select
+              id="linkServiceSelect"
+              onchange="renderServiceLinking()"
+              class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-3 text-sm font-medium text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+            ></select>
+          </div>
+
+          <!-- Adicionar produto ao serviço -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-blush-100/70 rounded-2xl p-4 border border-ink-900/10">
+            <div class="sm:col-span-7">
+              <label for="linkProductSelect" class="block text-xs font-semibold text-ink-800 mb-1">
+                Produto
+              </label>
+              <select
+                id="linkProductSelect"
+                class="w-full rounded-xl bg-white border border-ink-900/15 px-3 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+              ></select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="linkQtyInput" class="block text-xs font-semibold text-ink-800 mb-1">
+                Qtd / Sessão
+              </label>
+              <input
+                id="linkQtyInput"
+                type="number"
+                min="0.25"
+                step="0.25"
+                value="1"
+                class="w-full rounded-xl bg-white border border-ink-900/15 px-3 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+              />
+            </div>
+            <div class="sm:col-span-3">
+              <button
+                type="button"
+                onclick="handleAttachProductToService()"
+                class="w-full py-2.5 px-4 rounded-xl bg-ink-900 hover:bg-ink-800 text-blush-50 text-xs sm:text-sm font-semibold transition active:scale-95"
+              >
+                Vincular
+              </button>
+            </div>
+          </div>
+
+          <!-- Lista de produtos já vinculados ao serviço -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-ink-700">
+              Produtos Vinculados a Este Serviço
+            </h4>
+            <div id="linkedProductsForServiceList" class="space-y-2"></div>
+          </div>
+
+          <!-- Resumo ao vivo do custo e preço sugerido -->
+          <div class="rounded-2xl bg-ink-900 text-blush-50 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs text-blush-200 block">Custo de insumos do serviço</span>
+              <strong id="linkLiveMaterialCost" class="text-lg font-bold text-white">R$ 0,00</strong>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-blush-200 block">Preço sugerido estimado</span>
+              <strong id="linkLiveSuggestedPrice" class="text-lg font-bold text-blush-200">R$ 0,00</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TELA SINCRONIZAR (URL DO APPS SCRIPT, PIN E MARCA D'ÁGUA)         -->
+      <!-- ================================================================= -->
+      <section id="screen-sync" class="screen-enter hidden space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="navigateTo('home')"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15 transition active:scale-95"
+          >
+            ← Início
+          </button>
+          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">
+            Sincronizar & Conexão
+          </span>
+        </div>
+
+        <div class="rounded-3xl bg-white/85 backdrop-blur-xs border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-5">
+          <div>
+            <h2 class="text-xl font-bold text-ink-900">Conexão com Google Sheets & PIN</h2>
+            <p class="text-xs sm:text-sm text-ink-600 mt-1">
+              Informe a URL do seu Web App do Google Apps Script (<code class="text-ink-900 font-semibold">/exec</code>) e o PIN de acesso. Os dados ficam salvos localmente no navegador/dispositivo e nunca são fixados no código-fonte.
+            </p>
+          </div>
+
+          <!-- Status da sincronização -->
+          <div id="syncStatusBox" class="rounded-2xl bg-blush-100 border border-ink-900/12 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-ink-600 block">Status atual</span>
+              <strong id="syncStatusTitle" class="text-sm font-bold text-ink-900">Modo local de demonstração ativo</strong>
+              <p id="syncStatusDetail" class="text-xs text-ink-600 mt-0.5">
+                Configure a URL e o PIN para sincronizar com sua planilha ou use os dados de exemplo.
+              </p>
+            </div>
+            <span id="lastSyncTime" class="text-[11px] font-medium text-ink-700 bg-white/80 px-3 py-1.5 rounded-xl border border-ink-900/10 shrink-0">
+              Última sync: nunca
+            </span>
+          </div>
+
+          <form id="syncConfigForm" onsubmit="handleSaveAndSync(event)" class="space-y-4">
+            <div>
+              <label for="scriptUrlInput" class="block text-xs font-semibold text-ink-800 mb-1.5">
+                URL do Web App (Google Apps Script)
+              </label>
+              <input
+                id="scriptUrlInput"
+                type="url"
+                placeholder="https://script.google.com/macros/s/SEU_ID/exec"
+                class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="accessPinInput" class="block text-xs font-semibold text-ink-800 mb-1.5">
+                  PIN de Acesso (salvo apenas localmente)
+                </label>
+                <div class="relative">
+                  <input
+                    id="accessPinInput"
+                    type="password"
+                    autocomplete="off"
+                    placeholder="Digite seu PIN de acesso"
+                    class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 pr-16 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+                  />
+                  <button
+                    type="button"
+                    onclick="togglePinVisibility()"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink-700 hover:text-ink-900 px-2 py-1"
+                  >
+                    Ver
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label for="expectedPinTestInput" class="block text-xs font-semibold text-ink-800 mb-1.5">
+                  PIN de Teste Local (opcional para simular validação)
+                </label>
+                <input
+                  id="expectedPinTestInput"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Ex.: PIN de teste local"
+                  class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
+                />
+                <span class="block text-[11px] text-ink-500 mt-1">
+                  Se preenchido sem URL do Script, valida o PIN localmente.
+                </span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button
+                type="submit"
+                id="btnSyncNow"
+                class="px-5 py-3 rounded-2xl bg-ink-900 hover:bg-ink-800 text-blush-50 text-sm font-semibold shadow-ink transition active:scale-95"
+              >
+                Salvar e Sincronizar Agora
+              </button>
+
+              <button
+                type="button"
+                onclick="handlePushLocalChanges()"
+                class="px-4 py-3 rounded-2xl bg-blush-200 hover:bg-blush-300 text-ink-900 text-sm font-semibold border border-ink-900/15 transition active:scale-95"
+              >
+                Enviar Alterações (POST)
+              </button>
+
+              <button
+                type="button"
+                onclick="handleClearLocalCredentials()"
+                class="px-4 py-3 rounded-2xl bg-white hover:bg-blush-50 text-ink-700 text-xs font-semibold border border-ink-900/15 transition active:scale-95"
+              >
+                Limpar URL / PIN
+              </button>
+            </div>
+          </form>
+
+          <!-- Personalização da marca d'água / logo oficial -->
+          <div class="pt-5 border-t border-ink-900/10 space-y-3">
+            <h3 class="text-sm font-bold text-ink-900">Logo / Marca d'água no Fundo</h3>
+            <p class="text-xs text-ink-600">
+              O app carrega automaticamente o arquivo <code class="text-ink-900 font-semibold">Logo Rafaela Lopes-preto_3.png</code> da mesma pasta sem alterar a arte original.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2">
+                <label for="watermarkOpacityRange" class="text-xs text-ink-700 font-medium">Opacidade da marca d'água:</label>
+                <input
+                  id="watermarkOpacityRange"
+                  type="range"
+                  min="3"
+                  max="22"
+                  value="8"
+                  oninput="updateWatermarkOpacity()"
+                  class="w-28 accent-[#141112]"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Barra de navegação inferior mobile-first -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-md border-t border-ink-900/12">
+      <div class="max-w-3xl mx-auto grid grid-cols-4 px-2 py-1.5">
+        <button
+          type="button"
+          id="nav-home"
+          onclick="navigateTo('home')"
+          class="nav-item flex flex-col items-center justify-center py-2 rounded-2xl text-ink-900 bg-blush-200/80 font-semibold transition"
+        >
+          <span class="text-base leading-none">⌂</span>
+          <span class="text-[11px] mt-1">Início</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-price"
+          onclick="navigateTo('price')"
+          class="nav-item flex flex-col items-center justify-center py-2 rounded-2xl text-ink-600 hover:text-ink-900 font-medium transition"
+        >
+          <span class="text-base leading-none">R$</span>
+          <span class="text-[11px] mt-1">Preço</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-registrations"
+          onclick="navigateTo('registrations')"
+          class="nav-item flex flex-col items-center justify-center py-2 rounded-2xl text-ink-600 hover:text-ink-900 font-medium transition"
+        >
+          <span class="text-base leading-none">+</span>
+          <span class="text-[11px] mt-1">Cadastros</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-sync"
+          onclick="navigateTo('sync')"
+          class="nav-item flex flex-col items-center justify-center py-2 rounded-2xl text-ink-600 hover:text-ink-900 font-medium transition"
+        >
+          <span class="text-base leading-none">⇄</span>
+          <span class="text-[11px] mt-1">Sincronizar</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    /**
+     * Chaves de armazenamento local, estado inicial de demonstração e utilitários globais
+     */
+    const STORAGE_KEYS = {
+      STATE: 'rl_studio_app_state_v1',
+      SCRIPT_URL: 'rl_studio_script_url_v1',
+      PIN: 'rl_studio_access_pin_v1',
+      TEST_PIN: 'rl_studio_test_pin_v1',
+      LAST_SYNC: 'rl_studio_last_sync_v1',
+      WATERMARK_OPACITY: 'rl_studio_watermark_opacity_v1',
+      CUSTOM_LOGO: 'rl_studio_custom_logo_v1'
+    };
+
+    const DEFAULT_STATE = {
+      marginPercent: 65,
+      overheadCost: 35,
       products: [
-        { ID: 'P01', Nome: 'Pigmento Orgânico Castanho', 'Unidade de Medida': 'ml', Quantidade: 15, 'Preço Total': 145 },
-        { ID: 'P02', Nome: 'Lâmina Tebori Descartável', 'Unidade de Medida': 'un.', Quantidade: 10, 'Preço Total': 45 },
-        { ID: 'P03', Nome: 'Anestésico Tópico Creme', 'Unidade de Medida': 'mg', Quantidade: 10000, 'Preço Total': 85 }
+        {
+          id: 'p_1',
+          name: 'Pigmento Orgânico Castanho Médio',
+          category: 'Micropigmentação',
+          packagePrice: 189.0,
+          yieldUnits: 30,
+          unitLabel: 'aplicação'
+        },
+        {
+          id: 'p_2',
+          name: 'Anestésico Tópico Creme 30g',
+          category: 'Micropigmentação',
+          packagePrice: 95.0,
+          yieldUnits: 25,
+          unitLabel: 'aplicação'
+        },
+        {
+          id: 'p_3',
+          name: 'Lâmina Tebori / Agulha Dermógrafo',
+          category: 'Descartáveis & Biossegurança',
+          packagePrice: 75.0,
+          yieldUnits: 15,
+          unitLabel: 'unidade'
+        },
+        {
+          id: 'p_4',
+          name: 'Sérum Ácido Hialurônico 30ml',
+          category: 'Estética Facial',
+          packagePrice: 140.0,
+          yieldUnits: 20,
+          unitLabel: 'aplicação'
+        },
+        {
+          id: 'p_5',
+          name: 'Henna Profissional Castanho',
+          category: 'Sobrancelhas & Cílios',
+          packagePrice: 54.0,
+          yieldUnits: 25,
+          unitLabel: 'aplicação'
+        },
+        {
+          id: 'p_6',
+          name: 'Kit Descartáveis (Luva, Touca, Máscara, Batoque)',
+          category: 'Descartáveis & Biossegurança',
+          packagePrice: 60.0,
+          yieldUnits: 20,
+          unitLabel: 'kit'
+        }
       ],
       services: [
-        { ID: 'S01', 'Nome do Serviço': 'Micropigmentação de Sobrancelhas', 'Tempo Estimado (min)': 120, 'Custo Mão de Obra': 120, 'Impostos (%)': 6, 'Margem de Lucro (%)': 50 }
-      ],
-      recipes: [
-        { ID_Serviço: 'S01', ID_Produto: 'P01', 'Quantidade Usada': 1.5 },
-        { ID_Serviço: 'S01', ID_Produto: 'P02', 'Quantidade Usada': 1 },
-        { ID_Serviço: 'S01', ID_Produto: 'P03', 'Quantidade Usada': 2000 }
+        {
+          id: 's_1',
+          name: 'Micropigmentação Shadow / Fio a Fio',
+          items: [
+            { productId: 'p_1', qty: 1 },
+            { productId: 'p_2', qty: 1 },
+            { productId: 'p_3', qty: 1 },
+            { productId: 'p_6', qty: 1 }
+          ]
+        },
+        {
+          id: 's_2',
+          name: 'Design de Sobrancelhas com Henna',
+          items: [
+            { productId: 'p_5', qty: 1 },
+            { productId: 'p_6', qty: 1 }
+          ]
+        },
+        {
+          id: 's_3',
+          name: 'Revitalização Facial Hidratante',
+          items: [
+            { productId: 'p_4', qty: 1.5 },
+            { productId: 'p_6', qty: 1 }
+          ]
+        },
+        {
+          id: 's_4',
+          name: 'Retoque de Micropigmentação',
+          items: [
+            { productId: 'p_1', qty: 0.75 },
+            { productId: 'p_2', qty: 1 },
+            { productId: 'p_3', qty: 1 },
+            { productId: 'p_6', qty: 1 }
+          ]
+        }
       ]
     };
 
-    document.getElementById('scriptUrlInput').value = state.scriptUrl;
-    document.getElementById('pinInput').value = state.pin;
-
-    function setStatus(msg) {
-      document.getElementById('statusBar').textContent = msg;
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.STATE);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          marginPercent: Number.isFinite(Number(parsed.marginPercent)) ? Number(parsed.marginPercent) : DEFAULT_STATE.marginPercent,
+          overheadCost: Number.isFinite(Number(parsed.overheadCost)) ? Number(parsed.overheadCost) : DEFAULT_STATE.overheadCost,
+          products: Array.isArray(parsed.products) ? parsed.products : DEFAULT_STATE.products,
+          services: Array.isArray(parsed.services) ? parsed.services : DEFAULT_STATE.services
+        };
+      } catch (_) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
     }
 
-    function switchTab(tab) {
-      ['calc', 'recipe', 'catalog', 'config'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
-      });
-      refreshSelects();
-      if (tab === 'calc') renderCalculation();
-      if (tab === 'recipe') renderRecipeEditor();
+    let appState = loadAppState();
+    let splashTimer = null;
+    let toastTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Erro ao salvar estado localmente:', err);
+      }
     }
 
-    function refreshSelects() {
-      const calcSel = document.getElementById('calcServiceSelect');
-      const recSel = document.getElementById('recipeServiceSelect');
-      const prevCalc = calcSel.value;
-      const prevRec = recSel.value;
-
-      const optionsHtml = state.services.map(s =>
-        `<option value="${s.ID}">${s.ID} - ${s['Nome do Serviço']}</option>`
-      ).join('');
-
-      calcSel.innerHTML = optionsHtml;
-      recSel.innerHTML = optionsHtml;
-
-      if (prevCalc) calcSel.value = prevCalc;
-      if (prevRec) recSel.value = prevRec;
+    function formatBRL(value) {
+      const num = Number(value) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
-    function getUnitCost(prod) {
-      const qty = Number(prod.Quantidade) || 1;
-      const price = Number(prod['Preço Total']) || 0;
-      return price / qty;
+    function showToast(message, isError = false) {
+      const banner = document.getElementById('toastBanner');
+      const card = document.getElementById('toastCard');
+      const text = document.getElementById('toastText');
+      if (!banner || !card || !text) return;
+
+      text.textContent = message;
+      card.className = isError
+        ? 'rounded-2xl px-4 py-3 shadow-ink border border-red-300 bg-red-950 text-blush-50 text-sm font-medium flex items-center justify-between gap-3'
+        : 'rounded-2xl px-4 py-3 shadow-ink border border-ink-900/15 bg-ink-900 text-blush-50 text-sm font-medium flex items-center justify-between gap-3';
+
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        hideToast();
+      }, 3600);
     }
 
-    function renderCalculation() {
-      const serviceId = document.getElementById('calcServiceSelect').value;
-      const service = state.services.find(s => String(s.ID) === String(serviceId));
-      const box = document.getElementById('calcResult');
-      if (!service) {
-        box.innerHTML = '<p class="muted">Cadastre um serviço para calcular.</p>';
-        return;
+    function hideToast() {
+      const banner = document.getElementById('toastBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function applyLogoSourceToAllSlots(src) {
+      const watermarkImg = document.getElementById('watermarkLogoImg');
+      const splashImg = document.getElementById('splashLogoImg');
+      const headerImg = document.getElementById('headerLogoImg');
+      const headerFallback = document.getElementById('headerFallbackTitle');
+
+      if (watermarkImg) {
+        watermarkImg.src = src;
+        watermarkImg.classList.remove('hidden');
       }
 
-      const serviceRecipes = state.recipes.filter(r => String(r.ID_Serviço) === String(service.ID));
-      let suppliesCost = 0;
-      let linesHtml = '';
+      if (splashImg) {
+        splashImg.src = src;
+        splashImg.classList.remove('hidden');
+      }
 
-      serviceRecipes.forEach(r => {
-        const prod = state.products.find(p => String(p.ID) === String(r.ID_Produto));
-        if (!prod) return;
-        const unitCost = getUnitCost(prod);
-        const used = Number(r['Quantidade Usada']) || 0;
-        const itemCost = unitCost * used;
-        suppliesCost += itemCost;
-        linesHtml += `<div>• ${prod.Nome} (${used} ${prod['Unidade de Medida']}): <strong>R$ ${itemCost.toFixed(2)}</strong></div>`;
-      });
-
-      const labor = Number(service['Custo Mão de Obra']) || 0;
-      const baseCost = suppliesCost + labor;
-      const taxPct = Number(service['Impostos (%)']) || 0;
-      const marginPct = Number(service['Margem de Lucro (%)']) || 0;
-      const divisor = 1 - ((taxPct + marginPct) / 100);
-      const suggestedPrice = divisor > 0 ? baseCost / divisor : baseCost;
-
-      box.innerHTML = `
-        <div class="muted">Custo de Insumos: R$ ${suppliesCost.toFixed(2)} | Mão de Obra: R$ ${labor.toFixed(2)}</div>
-        <div class="muted">Custo Base Total: <strong>R$ ${baseCost.toFixed(2)}</strong></div>
-        <div class="price-big">Preço Sugerido: R$ ${suggestedPrice.toFixed(2)}</div>
-        <div style="margin-top:8px; font-size:0.88rem;">${linesHtml || '<span class="muted">Sem produtos vinculados ainda.</span>'}</div>
-      `;
+      if (headerImg) {
+        headerImg.src = src;
+        headerImg.classList.remove('hidden');
+      }
+      if (headerFallback) headerFallback.classList.add('hidden');
     }
 
-    function renderRecipeEditor() {
-      const serviceId = document.getElementById('recipeServiceSelect').value;
-      const container = document.getElementById('recipeItemsContainer');
-      const items = state.recipes.filter(r => String(r.ID_Serviço) === String(serviceId));
+    function initWatermark() {
+      const savedOpacity = localStorage.getItem(STORAGE_KEYS.WATERMARK_OPACITY);
+      const opacitySlider = document.getElementById('watermarkOpacityRange');
+      if (savedOpacity && opacitySlider) {
+        opacitySlider.value = savedOpacity;
+      }
+      updateWatermarkOpacity();
+    }
 
-      container.innerHTML = '';
-      if (!items.length) {
-        addRecipeRow('', '');
+    function updateWatermarkOpacity() {
+      const slider = document.getElementById('watermarkOpacityRange');
+      const val = slider ? Number(slider.value) : 8;
+      document.getElementById('watermarkBox').style.opacity = String(val / 100);
+      localStorage.setItem(STORAGE_KEYS.WATERMARK_OPACITY, String(val));
+    }
+
+    /**
+     * Controle da tela de abertura / animação suave de 3 segundos da logo original
+     */
+    function startSplashSequence() {
+      const splash = document.getElementById('splashScreen');
+      splash.classList.remove('hidden', 'opacity-0');
+      clearTimeout(splashTimer);
+      splashTimer = setTimeout(() => {
+        finishSplash(false);
+      }, 3000);
+    }
+
+    function finishSplash(manual) {
+      clearTimeout(splashTimer);
+      const splash = document.getElementById('splashScreen');
+      if (splash.classList.contains('hidden')) return;
+      splash.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+      setTimeout(() => {
+        splash.classList.add('hidden');
+        splash.classList.remove('opacity-0');
+        if (manual) {
+          showToast('Bem-vinda ao Studio Rafaela Lopes.');
+        }
+      }, 280);
+    }
+
+    function replaySplashAnimation() {
+      clearTimeout(splashTimer);
+      const splash = document.getElementById('splashScreen');
+      const img = document.getElementById('splashLogoImg');
+      splash.classList.remove('hidden', 'opacity-0');
+
+      if (img) {
+        img.classList.remove('splash-logo-entrance');
+        void img.offsetWidth;
+        img.classList.add('splash-logo-entrance');
+      }
+
+      splashTimer = setTimeout(() => {
+        finishSplash(false);
+      }, 3000);
+    }
+
+    function openSplashPreview() {
+      replaySplashAnimation();
+    }
+
+    /**
+     * Navegação entre telas: home | price | registrations | sync
+     */
+    function navigateTo(screenName) {
+      const validScreens = ['home', 'price', 'registrations', 'sync'];
+      const target = validScreens.includes(screenName) ? screenName : 'home';
+
+      validScreens.forEach((name) => {
+        const el = document.getElementById(`screen-${name}`);
+        if (el) {
+          el.classList.toggle('hidden', name !== target);
+        }
+        const navBtn = document.getElementById(`nav-${name}`);
+        if (navBtn) {
+          if (name === target) {
+            navBtn.className = 'nav-item flex flex-col items-center justify-center py-2 rounded-2xl text-ink-900 bg-blush-200 font-semibold transition';
+          } else {
+            navBtn.className = 'nav-item flex flex-col items-center justify-center py-2 rounded-2xl text-ink-600 hover:text-ink-900 font-medium transition';
+          }
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (target === 'home') renderHome();
+      if (target === 'price') renderPriceCalculator();
+      if (target === 'registrations') renderRegistrations();
+      if (target === 'sync') renderSyncScreen();
+    }
+
+    /**
+     * Cálculos de custos e preço sugerido
+     */
+    function getProductUnitCost(product) {
+      const price = Number(product.packagePrice) || 0;
+      const yieldUnits = Number(product.yieldUnits) || 1;
+      return yieldUnits > 0 ? price / yieldUnits : 0;
+    }
+
+    function getServiceMaterialsCost(service) {
+      if (!service || !Array.isArray(service.items)) return 0;
+      return service.items.reduce((sum, item) => {
+        const prod = appState.products.find((p) => p.id === item.productId);
+        if (!prod) return sum;
+        const unitCost = getProductUnitCost(prod);
+        const qty = Number(item.qty) || 0;
+        return sum + unitCost * qty;
+      }, 0);
+    }
+
+    function calculateSuggestedPrice(materialsCost, overheadCost, marginPercent) {
+      const totalCost = (Number(materialsCost) || 0) + (Number(overheadCost) || 0);
+      const marginFactor = 1 + (Number(marginPercent) || 0) / 100;
+      const suggested = totalCost * marginFactor;
+      const profit = suggested - totalCost;
+      return { totalCost, suggested, profit };
+    }
+
+    /**
+     * Renderização da Tela Inicial
+     */
+    function renderHome() {
+      document.getElementById('homeServicesCount').textContent = String(appState.services.length);
+      document.getElementById('homeProductsCount').textContent = String(appState.products.length);
+
+      const quickContainer = document.getElementById('homeQuickPrices');
+      quickContainer.innerHTML = appState.services
+        .slice(0, 4)
+        .map((srv) => {
+          const matCost = getServiceMaterialsCost(srv);
+          const { suggested } = calculateSuggestedPrice(matCost, appState.overheadCost, appState.marginPercent);
+          return `
+            <button
+              type="button"
+              onclick="selectServiceAndOpenPrice('${srv.id}')"
+              class="flex items-center justify-between p-3 rounded-2xl bg-blush-50/90 hover:bg-blush-100 border border-ink-900/10 text-left transition"
+            >
+              <div class="min-w-0 pr-2">
+                <span class="block text-xs font-semibold text-ink-900 truncate">${escapeHtml(srv.name)}</span>
+                <span class="block text-[11px] text-ink-500">Insumos: ${formatBRL(matCost)}</span>
+              </div>
+              <span class="text-sm font-bold text-ink-900 shrink-0">${formatBRL(suggested)}</span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function selectServiceAndOpenPrice(serviceId) {
+      navigateTo('price');
+      const select = document.getElementById('priceServiceSelect');
+      if (select) {
+        select.value = serviceId;
+        renderPriceCalculator();
+      }
+    }
+
+    /**
+     * Renderização da Tela Preço
+     */
+    function renderPriceCalculator() {
+      const select = document.getElementById('priceServiceSelect');
+      const currentVal = select.value;
+
+      select.innerHTML = appState.services
+        .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
+        .join('');
+
+      if (currentVal && appState.services.some((s) => s.id === currentVal)) {
+        select.value = currentVal;
+      } else if (appState.services.length > 0) {
+        select.value = appState.services[0].id;
+      }
+
+      const marginSlider = document.getElementById('marginSlider');
+      const marginLabel = document.getElementById('marginValueLabel');
+      const overheadInput = document.getElementById('overheadInput');
+
+      marginSlider.value = String(appState.marginPercent);
+      marginLabel.textContent = `${appState.marginPercent}%`;
+      overheadInput.value = String(appState.overheadCost);
+
+      const selectedService = appState.services.find((s) => s.id === select.value) || appState.services[0];
+      const materialsCost = getServiceMaterialsCost(selectedService);
+      const overheadCost = Number(overheadInput.value) || 0;
+      const marginPercent = Number(marginSlider.value) || 0;
+
+      appState.overheadCost = overheadCost;
+      appState.marginPercent = marginPercent;
+      saveState();
+
+      const { totalCost, suggested, profit } = calculateSuggestedPrice(materialsCost, overheadCost, marginPercent);
+
+      document.getElementById('suggestedPriceDisplay').textContent = formatBRL(suggested);
+      document.getElementById('priceProfitBadge').textContent = `Lucro estimado: ${formatBRL(profit)}`;
+      document.getElementById('priceBreakdownSummary').textContent =
+        `${selectedService ? selectedService.name : 'Serviço'} · Custo total ${formatBRL(totalCost)} + margem de ${marginPercent}%.`;
+
+      document.getElementById('detailProductsCost').textContent = formatBRL(materialsCost);
+      document.getElementById('detailOverheadCost').textContent = formatBRL(overheadCost);
+      document.getElementById('detailTotalCost').textContent = formatBRL(totalCost);
+
+      const listEl = document.getElementById('priceLinkedItemsList');
+      if (!selectedService || !selectedService.items || selectedService.items.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-blush-50 border border-dashed border-ink-900/20 p-4 text-xs text-ink-600">
+            Nenhum produto vinculado a este serviço ainda. Vá em <strong>Cadastros → Vincular Produtos ao Serviço</strong> para adicionar.
+          </div>
+        `;
       } else {
-        items.forEach(i => addRecipeRow(i.ID_Produto, i['Quantidade Usada']));
+        listEl.innerHTML = selectedService.items
+          .map((item) => {
+            const prod = appState.products.find((p) => p.id === item.productId);
+            if (!prod) return '';
+            const lineCost = getProductUnitCost(prod) * (Number(item.qty) || 0);
+            return `
+              <div class="flex items-center justify-between rounded-2xl bg-blush-50 border border-ink-900/10 px-4 py-2.5 text-xs sm:text-sm">
+                <div>
+                  <span class="font-semibold text-ink-900">${escapeHtml(prod.name)}</span>
+                  <span class="block text-[11px] text-ink-600">${item.qty} ${escapeHtml(prod.unitLabel || 'un.')}</span>
+                </div>
+                <span class="font-bold text-ink-900">${formatBRL(lineCost)}</span>
+              </div>
+            `;
+          })
+          .join('');
       }
     }
 
-    function addRecipeRow(selectedProdId = '', qtyVal = '') {
-      const container = document.getElementById('recipeItemsContainer');
-      const row = document.createElement('div');
-      row.className = 'recipe-row';
-
-      const prodOptions = state.products.map(p =>
-        `<option value="${p.ID}" ${String(p.ID) === String(selectedProdId) ? 'selected' : ''}>${p.Nome} (${p['Unidade de Medida']})</option>`
-      ).join('');
-
-      row.innerHTML = `
-        <select class="rec-prod">${prodOptions}</select>
-        <input class="rec-qty" type="number" step="any" placeholder="Qtd" value="${qtyVal}" />
-        <button class="btn-secondary" onclick="this.parentElement.remove()">✕</button>
-      `;
-      container.appendChild(row);
+    function syncMarginFromSlider() {
+      const slider = document.getElementById('marginSlider');
+      appState.marginPercent = Number(slider.value) || 0;
+      document.getElementById('marginValueLabel').textContent = `${appState.marginPercent}%`;
+      renderPriceCalculator();
     }
 
-    async function saveRecipe() {
-      const serviceId = document.getElementById('recipeServiceSelect').value;
-      const rows = [...document.querySelectorAll('#recipeItemsContainer .recipe-row')];
-      const items = rows.map(r => ({
-        productId: r.querySelector('.rec-prod').value,
-        quantityUsed: Number(r.querySelector('.rec-qty').value)
-      })).filter(i => i.productId && i.quantityUsed > 0);
-
-      state.recipes = state.recipes.filter(r => String(r.ID_Serviço) !== String(serviceId));
-      items.forEach(i => state.recipes.push({
-        ID_Serviço: serviceId,
-        ID_Produto: i.productId,
-        'Quantidade Usada': i.quantityUsed
-      }));
-
-      renderCalculation();
-      await postToSheet({ action: 'saveRecipe', serviceId, items });
+    /**
+     * Renderização e ações da Tela Cadastros
+     */
+    function renderRegistrations() {
+      updateLiveUnitCostPreview();
+      renderRegisteredProductsList();
+      renderServiceLinking();
     }
 
-    async function saveProduct() {
-      const data = {
-        id: document.getElementById('prodId').value.trim(),
-        name: document.getElementById('prodName').value.trim(),
-        unit: document.getElementById('prodUnit').value,
-        quantity: Number(document.getElementById('prodQty').value),
-        totalPrice: Number(document.getElementById('prodPrice').value)
-      };
-      if (!data.id || !data.name) return alert('Preencha ID e Nome do produto.');
+    function openRegistrationSubscreen(sub) {
+      navigateTo('registrations');
+      const isProduct = sub === 'product';
 
-      const existingIdx = state.products.findIndex(p => String(p.ID) === data.id);
-      const mapped = { ID: data.id, Nome: data.name, 'Unidade de Medida': data.unit, Quantidade: data.quantity, 'Preço Total': data.totalPrice };
-      if (existingIdx >= 0) state.products[existingIdx] = mapped;
-      else state.products.push(mapped);
+      document.getElementById('subscreen-product').classList.toggle('hidden', !isProduct);
+      document.getElementById('subscreen-link').classList.toggle('hidden', isProduct);
 
-      renderRecipeEditor();
-      await postToSheet({ action: 'upsertProduct', data });
+      const btnProd = document.getElementById('tabBtnProduct');
+      const btnLink = document.getElementById('tabBtnLink');
+
+      if (isProduct) {
+        btnProd.className = 'rounded-2xl p-4 text-left border transition active:scale-[0.99] bg-ink-900 text-blush-50 border-ink-900 shadow-sm';
+        btnLink.className = 'rounded-2xl p-4 text-left border transition active:scale-[0.99] bg-blush-50 hover:bg-blush-100 text-ink-900 border-ink-900/15';
+      } else {
+        btnLink.className = 'rounded-2xl p-4 text-left border transition active:scale-[0.99] bg-ink-900 text-blush-50 border-ink-900 shadow-sm';
+        btnProd.className = 'rounded-2xl p-4 text-left border transition active:scale-[0.99] bg-blush-50 hover:bg-blush-100 text-ink-900 border-ink-900/15';
+        renderServiceLinking();
+      }
     }
 
-    async function saveService() {
-      const data = {
-        id: document.getElementById('servId').value.trim(),
-        name: document.getElementById('servName').value.trim(),
-        minutes: Number(document.getElementById('servMin').value),
-        laborCost: Number(document.getElementById('servLabor').value),
-        taxPercent: Number(document.getElementById('servTax').value),
-        marginPercent: Number(document.getElementById('servMargin').value)
-      };
-      if (!data.id || !data.name) return alert('Preencha ID e Nome do serviço.');
-
-      const existingIdx = state.services.findIndex(s => String(s.ID) === data.id);
-      const mapped = {
-        ID: data.id,
-        'Nome do Serviço': data.name,
-        'Tempo Estimado (min)': data.minutes,
-        'Custo Mão de Obra': data.laborCost,
-        'Impostos (%)': data.taxPercent,
-        'Margem de Lucro (%)': data.marginPercent
-      };
-      if (existingIdx >= 0) state.services[existingIdx] = mapped;
-      else state.services.push(mapped);
-
-      refreshSelects();
-      renderCalculation();
-      await postToSheet({ action: 'upsertService', data });
+    function updateLiveUnitCostPreview() {
+      const price = Number(document.getElementById('prodPrice').value) || 0;
+      const yieldUnits = Number(document.getElementById('prodYield').value) || 0;
+      const unitCost = yieldUnits > 0 ? price / yieldUnits : 0;
+      document.getElementById('liveUnitCostPreview').textContent = formatBRL(unitCost);
     }
 
-    async function saveConfigAndSync() {
-      state.scriptUrl = document.getElementById('scriptUrlInput').value.trim();
-      state.pin = document.getElementById('pinInput').value.trim();
-      localStorage.setItem('studio_script_url', state.scriptUrl);
-      localStorage.setItem('studio_pin', state.pin);
-      await syncFromSheet();
-    }
+    function handleSaveProduct(event) {
+      event.preventDefault();
+      const name = document.getElementById('prodName').value.trim();
+      const category = document.getElementById('prodCategory').value;
+      const packagePrice = Number(document.getElementById('prodPrice').value);
+      const yieldUnits = Number(document.getElementById('prodYield').value);
+      const unitLabel = document.getElementById('prodUnitLabel').value.trim() || 'aplicação';
 
-    async function syncFromSheet() {
-      if (!state.scriptUrl) {
-        setStatus('Sem URL configurada — exibindo dados de teste locais.');
-        refreshSelects();
-        renderCalculation();
+      if (!name || !(packagePrice > 0) || !(yieldUnits > 0)) {
+        showToast('Preencha nome, valor da embalagem e rendimento válidos.', true);
         return;
       }
-      setStatus('Sincronizando com a planilha Google...');
+
+      const newProduct = {
+        id: 'p_' + Date.now(),
+        name,
+        category,
+        packagePrice,
+        yieldUnits,
+        unitLabel
+      };
+
+      appState.products.unshift(newProduct);
+      saveState();
+      document.getElementById('productForm').reset();
+      document.getElementById('prodUnitLabel').value = 'aplicação';
+      updateLiveUnitCostPreview();
+      renderRegisteredProductsList();
+      renderServiceLinking();
+      renderHome();
+      showToast(`Produto "${name}" salvo com sucesso.`);
+    }
+
+    function deleteProduct(productId) {
+      appState.products = appState.products.filter((p) => p.id !== productId);
+      appState.services.forEach((srv) => {
+        srv.items = srv.items.filter((item) => item.productId !== productId);
+      });
+      saveState();
+      renderRegisteredProductsList();
+      renderServiceLinking();
+      renderHome();
+      showToast('Produto removido.');
+    }
+
+    function renderRegisteredProductsList() {
+      const listEl = document.getElementById('registeredProductsList');
+      if (!appState.products.length) {
+        listEl.innerHTML = `<p class="text-xs text-ink-600">Nenhum produto cadastrado ainda.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = appState.products
+        .map((prod) => {
+          const unitCost = getProductUnitCost(prod);
+          return `
+            <div class="flex items-center justify-between gap-3 rounded-2xl bg-blush-50 border border-ink-900/10 px-4 py-3">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-ink-900 truncate">${escapeHtml(prod.name)}</div>
+                <div class="text-[11px] text-ink-600">
+                  ${escapeHtml(prod.category)} · Embalagem ${formatBRL(prod.packagePrice)} (${prod.yieldUnits} ${escapeHtml(prod.unitLabel)})
+                </div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-xs font-bold text-ink-900 bg-white px-2.5 py-1 rounded-xl border border-ink-900/10">
+                  ${formatBRL(unitCost)} / ${escapeHtml(prod.unitLabel)}
+                </span>
+                <button
+                  type="button"
+                  onclick="deleteProduct('${prod.id}')"
+                  class="text-xs font-semibold text-ink-500 hover:text-red-700 px-2 py-1"
+                  title="Excluir produto"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function handleAddService() {
+      const input = document.getElementById('newServiceNameInput');
+      const name = input.value.trim();
+      if (!name) {
+        showToast('Digite o nome do novo serviço.', true);
+        return;
+      }
+
+      const created = {
+        id: 's_' + Date.now(),
+        name,
+        items: []
+      };
+
+      appState.services.push(created);
+      saveState();
+      input.value = '';
+      renderServiceLinking();
+      document.getElementById('linkServiceSelect').value = created.id;
+      renderServiceLinking();
+      renderHome();
+      showToast(`Serviço "${name}" criado.`);
+    }
+
+    function renderServiceLinking() {
+      const srvSelect = document.getElementById('linkServiceSelect');
+      const prodSelect = document.getElementById('linkProductSelect');
+      const prevSrv = srvSelect.value;
+
+      srvSelect.innerHTML = appState.services
+        .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
+        .join('');
+
+      if (prevSrv && appState.services.some((s) => s.id === prevSrv)) {
+        srvSelect.value = prevSrv;
+      } else if (appState.services.length > 0) {
+        srvSelect.value = appState.services[0].id;
+      }
+
+      prodSelect.innerHTML = appState.products
+        .map((p) => `<option value="${p.id}">${escapeHtml(p.name)} (${formatBRL(getProductUnitCost(p))}/${escapeHtml(p.unitLabel)})</option>`)
+        .join('');
+
+      const activeService = appState.services.find((s) => s.id === srvSelect.value);
+      const listEl = document.getElementById('linkedProductsForServiceList');
+
+      if (!activeService || !activeService.items.length) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-blush-50 border border-dashed border-ink-900/20 p-3.5 text-xs text-ink-600">
+            Nenhum produto vinculado a este serviço ainda. Selecione um produto e clique em <strong>Vincular</strong>.
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = activeService.items
+          .map((item, idx) => {
+            const prod = appState.products.find((p) => p.id === item.productId);
+            if (!prod) return '';
+            const subtotal = getProductUnitCost(prod) * (Number(item.qty) || 0);
+            return `
+              <div class="flex items-center justify-between gap-2 rounded-2xl bg-blush-50 border border-ink-900/10 px-4 py-2.5 text-xs sm:text-sm">
+                <div>
+                  <span class="font-semibold text-ink-900">${escapeHtml(prod.name)}</span>
+                  <span class="block text-[11px] text-ink-600">Quantidade: ${item.qty} ${escapeHtml(prod.unitLabel)}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="font-bold text-ink-900">${formatBRL(subtotal)}</span>
+                  <button
+                    type="button"
+                    onclick="removeLinkedItem(${idx})"
+                    class="text-xs font-semibold text-ink-500 hover:text-red-700 px-2 py-1"
+                  >
+                    Remover
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      const matCost = getServiceMaterialsCost(activeService);
+      const { suggested } = calculateSuggestedPrice(matCost, appState.overheadCost, appState.marginPercent);
+      document.getElementById('linkLiveMaterialCost').textContent = formatBRL(matCost);
+      document.getElementById('linkLiveSuggestedPrice').textContent = formatBRL(suggested);
+    }
+
+    function handleAttachProductToService() {
+      const srvId = document.getElementById('linkServiceSelect').value;
+      const prodId = document.getElementById('linkProductSelect').value;
+      const qty = Number(document.getElementById('linkQtyInput').value);
+
+      if (!srvId || !prodId || !(qty > 0)) {
+        showToast('Selecione um serviço, um produto e uma quantidade válida.', true);
+        return;
+      }
+
+      const srv = appState.services.find((s) => s.id === srvId);
+      if (!srv) return;
+
+      const existing = srv.items.find((i) => i.productId === prodId);
+      if (existing) {
+        existing.qty = Number(existing.qty) + qty;
+      } else {
+        srv.items.push({ productId: prodId, qty });
+      }
+
+      saveState();
+      renderServiceLinking();
+      renderHome();
+      showToast('Produto vinculado ao serviço.');
+    }
+
+    function removeLinkedItem(index) {
+      const srvId = document.getElementById('linkServiceSelect').value;
+      const srv = appState.services.find((s) => s.id === srvId);
+      if (!srv || !srv.items[index]) return;
+      srv.items.splice(index, 1);
+      saveState();
+      renderServiceLinking();
+      renderHome();
+      showToast('Vínculo removido.');
+    }
+
+    /**
+     * Sincronização com Google Apps Script e PIN local
+     */
+    function renderSyncScreen() {
+      document.getElementById('scriptUrlInput').value = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
+      document.getElementById('accessPinInput').value = localStorage.getItem(STORAGE_KEYS.PIN) || '';
+      document.getElementById('expectedPinTestInput').value = localStorage.getItem(STORAGE_KEYS.TEST_PIN) || '';
+
+      const lastSync = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
+      document.getElementById('lastSyncTime').textContent = lastSync ? `Última sync: ${lastSync}` : 'Última sync: nunca';
+
+      refreshHeaderBadge();
+    }
+
+    function refreshHeaderBadge() {
+      const url = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
+      const pin = localStorage.getItem(STORAGE_KEYS.PIN) || '';
+      const dot = document.getElementById('headerSyncDot');
+      const label = document.getElementById('headerSyncLabel');
+      const statusTitle = document.getElementById('syncStatusTitle');
+      const statusDetail = document.getElementById('syncStatusDetail');
+
+      if (url && pin) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-600';
+        label.textContent = 'Pronto p/ Sync';
+        if (statusTitle) statusTitle.textContent = 'URL do Apps Script e PIN configurados localmente';
+        if (statusDetail) statusDetail.textContent = 'Pronto para buscar e enviar atualizações para a planilha Google.';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        label.textContent = 'Local / Demo';
+        if (statusTitle) statusTitle.textContent = 'Modo local de demonstração ativo';
+        if (statusDetail) statusDetail.textContent = 'Salve a URL do Web App (/exec) e o PIN para conectar à planilha Google.';
+      }
+    }
+
+    function togglePinVisibility() {
+      const input = document.getElementById('accessPinInput');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleClearLocalCredentials() {
+      localStorage.removeItem(STORAGE_KEYS.SCRIPT_URL);
+      localStorage.removeItem(STORAGE_KEYS.PIN);
+      localStorage.removeItem(STORAGE_KEYS.TEST_PIN);
+      renderSyncScreen();
+      showToast('URL e PIN removidos do armazenamento local.');
+    }
+
+    async function handleSaveAndSync(event) {
+      event.preventDefault();
+      const url = document.getElementById('scriptUrlInput').value.trim();
+      const pin = document.getElementById('accessPinInput').value.trim();
+      const localTestPin = document.getElementById('expectedPinTestInput').value.trim();
+
+      if (url) localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
+      else localStorage.removeItem(STORAGE_KEYS.SCRIPT_URL);
+
+      if (pin) localStorage.setItem(STORAGE_KEYS.PIN, pin);
+      else localStorage.removeItem(STORAGE_KEYS.PIN);
+
+      if (localTestPin) localStorage.setItem(STORAGE_KEYS.TEST_PIN, localTestPin);
+      else localStorage.removeItem(STORAGE_KEYS.TEST_PIN);
+
+      refreshHeaderBadge();
+
+      if (!pin) {
+        showToast('Digite o PIN de acesso para sincronizar.', true);
+        return;
+      }
+
+      // Se não houver URL do Google Apps Script, executa validação local de teste
+      if (!url) {
+        if (localTestPin && pin !== localTestPin) {
+          showToast('PIN incorreto para o PIN de teste local.', true);
+          return;
+        }
+        const stamp = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, stamp);
+        renderSyncScreen();
+        showToast('PIN validado em modo local. Adicione a URL /exec para ler da planilha.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSyncNow');
+      btn.disabled = true;
+      btn.textContent = 'Sincronizando...';
+
       try {
-        const sep = state.scriptUrl.includes('?') ? '&' : '?';
-        const urlWithPin = `${state.scriptUrl}${sep}pin=${encodeURIComponent(state.pin)}`;
-        const res = await fetch(urlWithPin);
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Erro ao ler planilha');
-        state.products = json.products || [];
-        state.services = json.services || [];
-        state.recipes = json.recipes || [];
-        refreshSelects();
-        renderCalculation();
-        setStatus('Sincronizado com a planilha Google.');
+        const endpoint = new URL(url);
+        endpoint.searchParams.set('action', 'getData');
+        endpoint.searchParams.set('pin', pin);
+
+        const response = await fetch(endpoint.toString(), { method: 'GET' });
+        const data = await response.json();
+
+        if (!response.ok || data.ok === false || data.authorized === false) {
+          throw new Error(data.error || data.message || 'Falha na autenticação ou resposta do Apps Script.');
+        }
+
+        if (Array.isArray(data.products)) {
+          appState.products = data.products;
+        }
+        if (Array.isArray(data.services)) {
+          appState.services = data.services;
+        }
+        if (Number.isFinite(Number(data.marginPercent))) {
+          appState.marginPercent = Number(data.marginPercent);
+        }
+        if (Number.isFinite(Number(data.overheadCost))) {
+          appState.overheadCost = Number(data.overheadCost);
+        }
+
+        saveState();
+        const stamp = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, stamp);
+        renderSyncScreen();
+        renderHome();
+        showToast('Dados sincronizados com a planilha Google.');
       } catch (err) {
-        setStatus('Falha na leitura: ' + err.message);
+        console.error('Erro na sincronização GET:', err);
+        showToast(`Erro ao sincronizar: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar e Sincronizar Agora';
       }
     }
 
-    async function postToSheet(payload) {
-      if (!state.scriptUrl) {
-        setStatus('Salvo localmente (configure URL e PIN na aba Planilha para gravar na nuvem).');
+    async function handlePushLocalChanges() {
+      const url = document.getElementById('scriptUrlInput').value.trim() || localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
+      const pin = document.getElementById('accessPinInput').value.trim() || localStorage.getItem(STORAGE_KEYS.PIN) || '';
+
+      if (!url || !pin) {
+        showToast('Informe a URL do Google Apps Script e o PIN para enviar dados.', true);
         return;
       }
-      setStatus('Enviando alterações para a planilha...');
+
+      localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
+      localStorage.setItem(STORAGE_KEYS.PIN, pin);
+
       try {
-        await fetch(state.scriptUrl, {
+        const response = await fetch(url, {
           method: 'POST',
-          mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ ...payload, pin: state.pin })
+          body: JSON.stringify({
+            action: 'saveData',
+            pin,
+            payload: appState
+          })
         });
-        setStatus('Alteração enviada para a planilha Google.');
+
+        const data = await response.json();
+        if (!response.ok || data.ok === false || data.authorized === false) {
+          throw new Error(data.error || data.message || 'Falha ao gravar na planilha.');
+        }
+
+        const stamp = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, stamp);
+        renderSyncScreen();
+        showToast('Alterações enviadas para a planilha Google.');
       } catch (err) {
-        setStatus('Erro ao enviar: ' + err.message);
+        console.error('Erro no envio POST:', err);
+        showToast(`Não foi possível enviar: ${err.message}`, true);
       }
     }
 
-    refreshSelects();
-    renderCalculation();
-    if (state.scriptUrl) syncFromSheet();
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Inicialização ao carregar o documento
+    document.addEventListener('DOMContentLoaded', () => {
+      initWatermark();
+      refreshHeaderBadge();
+      renderHome();
+      startSplashSequence();
+    });
   </script>
 </body>
 </html>
