@@ -165,12 +165,25 @@
 
   <script>
     /**
-     * Caso o arquivo da logo ainda não esteja na pasta (ex.: na prévia isolada do chat),
-     * exibe uma assinatura tipográfica limpa sem quebrar a animação inicial.
-     * Assim que o PNG estiver na mesma pasta do index.html, a imagem original aparece intacta.
+     * Tenta localizar automaticamente a imagem da logo na pasta (caso esteja salva com
+     * nomes ligeiramente diferentes no GitHub/www) e, se ainda não existir, exibe o fallback.
      */
+    const LOGO_CANDIDATES = [
+      './Logo Rafaela Lopes-preto_3.png',
+      './Logo Rafaela Lopes-preto.png',
+      './Logo Rafaela Lopes-preto_2.png',
+      './logo.png'
+    ];
+
     function handleLogoFallback(imgEl, slot) {
       if (!imgEl) return;
+      const attempt = Number(imgEl.dataset.attempt || 0) + 1;
+      if (attempt < LOGO_CANDIDATES.length) {
+        imgEl.dataset.attempt = String(attempt);
+        imgEl.src = LOGO_CANDIDATES[attempt];
+        return;
+      }
+
       imgEl.classList.add('hidden');
       if (slot === 'splash') {
         const splashFallback = document.getElementById('splashFallbackBanner');
@@ -263,7 +276,7 @@
           class="splash-logo-entrance logo-original-img max-h-[240px] sm:max-h-[280px] mx-auto"
         />
 
-        <!-- Exibido apenas quando o PNG local ainda não está na pasta (ex.: prévia isolada) -->
+        <!-- Exibido apenas se a imagem PNG ainda não estiver na pasta do servidor -->
         <div id="splashFallbackBanner" class="hidden splash-logo-entrance text-center px-6 py-8">
           <p class="font-script text-5xl sm:text-6xl text-ink-900 leading-none">
             Rafaela Lopes
