@@ -108,7 +108,6 @@
       display: block;
       user-select: none;
       -webkit-user-drag: none;
-      mix-blend-mode: multiply;
     }
 
     /* Animação inicial suave da logo original (sem alterar ou distorcer a imagem) */
@@ -165,13 +164,15 @@
 
   <script>
     /**
-     * Tenta localizar automaticamente a imagem da logo na pasta (caso esteja salva com
-     * nomes ligeiramente diferentes no GitHub/www) e, se ainda não existir, exibe o fallback.
+     * Tenta localizar automaticamente a imagem da logo na pasta (incluindo versão com espaço
+     * codificado %20 para GitHub Pages) e, se ainda não existir, exibe o fallback.
      */
     const LOGO_CANDIDATES = [
+      './Logo%20Rafaela%20Lopes-preto_3.png',
+      'Logo%20Rafaela%20Lopes-preto_3.png',
       './Logo Rafaela Lopes-preto_3.png',
-      './Logo Rafaela Lopes-preto.png',
-      './Logo Rafaela Lopes-preto_2.png',
+      './Logo%20Rafaela%20Lopes-preto.png',
+      './Logo%20Rafaela%20Lopes-preto_2.png',
       './logo.png'
     ];
 
@@ -202,7 +203,7 @@
     <div id="watermarkBox" class="logo-watermark-inner">
       <img
         id="watermarkLogoImg"
-        src="./Logo Rafaela Lopes-preto_3.png"
+        src="./Logo%20Rafaela%20Lopes-preto_3.png"
         onerror="handleLogoFallback(this, 'watermark')"
         class="logo-original-img"
         alt="Marca d'água Rafaela Lopes"
@@ -270,19 +271,22 @@
       <div id="splashLogoContainer" class="w-full py-4 sm:py-6 flex flex-col items-center justify-center">
         <img
           id="splashLogoImg"
-          src="./Logo Rafaela Lopes-preto_3.png"
+          src="./Logo%20Rafaela%20Lopes-preto_3.png"
           onerror="handleLogoFallback(this, 'splash')"
           alt="Rafaela Lopes - Micropigmentadora e Esteticista"
           class="splash-logo-entrance logo-original-img max-h-[240px] sm:max-h-[280px] mx-auto"
         />
 
-        <!-- Exibido apenas se a imagem PNG ainda não estiver na pasta do servidor -->
+        <!-- Exibido apenas se a imagem PNG ainda não estiver na mesma pasta do index.html -->
         <div id="splashFallbackBanner" class="hidden splash-logo-entrance text-center px-6 py-8">
           <p class="font-script text-5xl sm:text-6xl text-ink-900 leading-none">
             Rafaela Lopes
           </p>
           <p class="mt-3 text-[11px] sm:text-xs uppercase tracking-[0.26em] text-ink-800 font-medium">
             Micropigmentadora e Esteticista
+          </p>
+          <p class="mt-3 text-[11px] text-ink-600">
+            Verifique se <strong>Logo Rafaela Lopes-preto_3.png</strong> está na mesma pasta do <strong>index.html</strong>.
           </p>
         </div>
       </div>
@@ -325,7 +329,7 @@
         >
           <img
             id="headerLogoImg"
-            src="./Logo Rafaela Lopes-preto_3.png"
+            src="./Logo%20Rafaela%20Lopes-preto_3.png"
             onerror="handleLogoFallback(this, 'header')"
             alt="Rafaela Lopes"
             class="h-10 sm:h-11 w-auto object-contain logo-original-img shrink-0"
