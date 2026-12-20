@@ -79,6 +79,7 @@
     }
 
     #splashScreen {
+      background-color: var(--bg-blush);
       transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
                   transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
       transform-origin: center center;
@@ -114,8 +115,21 @@
       object-fit: contain;
       display: block;
       mix-blend-mode: normal;
-      -webkit-mask-image: radial-gradient(ellipse 94% 94% at center, #000 78%, transparent 100%);
-      mask-image: radial-gradient(ellipse 94% 94% at center, #000 78%, transparent 100%);
+      background-color: var(--bg-blush);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .splash-video-fit.is-playing {
+      opacity: 1;
+    }
+
+    .splash-video-fit::-webkit-media-controls,
+    .splash-video-fit::-webkit-media-controls-enclosure,
+    .splash-video-fit::-webkit-media-controls-panel,
+    .splash-video-fit::-webkit-media-controls-start-playback-button {
+      display: none !important;
+      -webkit-appearance: none !important;
     }
 
     .logo-watermark {
@@ -191,9 +205,7 @@
     const SPLASH_VIDEO_CANDIDATES = [
       './Abertura%20app%20Studio.mp4',
       'Abertura%20app%20Studio.mp4',
-      './Abertura app Studio.mp4',
-      './Abertura%20app%20Studio_2.mp4',
-      './video_1.mp4'
+      './Abertura app Studio.mp4'
     ];
 
     function handleLogoFallback(imgEl, slot) {
@@ -259,10 +271,10 @@
     </div>
   </div>
 
-  <!-- 1. TELA DE ABERTURA (vídeo de 10s sem som -> entra automaticamente no menu) -->
+  <!-- 1. TELA DE ABERTURA (oculta o vídeo até começar a tocar para evitar ícone de player) -->
   <section
     id="splashScreen"
-    class="fixed inset-0 z-40 app-canvas transition-opacity duration-300"
+    class="fixed inset-0 z-40 app-canvas"
   >
     <div class="splash-stage">
       <video
@@ -271,6 +283,8 @@
         autoplay
         muted
         playsinline
+        disablepictureinpicture
+        controlslist="nodownload nofullscreen noremoteplayback"
         preload="auto"
         onended="finishSplash()"
         onerror="handleSplashVideoError(this)"
@@ -689,6 +703,14 @@
       clearTimeout(splashTimer);
 
       if (video) {
+        video.classList.remove('is-playing');
+        video.controls = false;
+        video.muted = true;
+        video.removeAttribute('poster');
+
+        const revealVideo = () => video.classList.add('is-playing');
+        video.addEventListener('playing', revealVideo, { once: true });
+
         const playPromise = video.play();
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch(() => {
@@ -710,6 +732,7 @@
       setTimeout(() => {
         if (video) {
           try { video.pause(); } catch (_) {}
+          video.classList.remove('is-playing');
         }
         splash.classList.add('hidden');
       }, 720);
