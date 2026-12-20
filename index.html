@@ -78,6 +78,18 @@
       position: relative;
     }
 
+    #splashScreen {
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+    }
+
+    #splashScreen.splash-closing {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
     .splash-stage {
       width: 100vw;
       height: 100dvh;
@@ -90,6 +102,8 @@
         env(safe-area-inset-bottom, 0px)
         env(safe-area-inset-left, 0px);
       overflow: hidden;
+      background:
+        radial-gradient(circle at center, #FCEFF2 0%, #F9E8EC 65%, #F4D5DD 100%);
     }
 
     .splash-video-fit {
@@ -99,7 +113,11 @@
       max-height: 100%;
       object-fit: contain;
       display: block;
+      mix-blend-mode: multiply;
+      -webkit-mask-image: radial-gradient(ellipse 92% 92% at center, #000 72%, transparent 100%);
+      mask-image: radial-gradient(ellipse 92% 92% at center, #000 72%, transparent 100%);
     }
+
 
     .logo-watermark {
       position: fixed;
@@ -667,7 +685,7 @@
       const splash = document.getElementById('splashScreen');
       const video = document.getElementById('splashVideo');
       if (!splash) return;
-      splash.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+      splash.classList.remove('hidden', 'splash-closing', 'opacity-0', 'pointer-events-none');
       clearTimeout(splashTimer);
 
       if (video) {
@@ -679,22 +697,24 @@
         }
       }
 
-      splashTimer = setTimeout(() => finishSplash(), 11500);
+      splashTimer = setTimeout(() => finishSplash(), 11000);
     }
 
     function finishSplash() {
       clearTimeout(splashTimer);
       const splash = document.getElementById('splashScreen');
       const video = document.getElementById('splashVideo');
-      if (video) {
-        try { video.pause(); } catch (_) {}
-      }
-      if (!splash) return;
-      splash.classList.add('opacity-0', 'pointer-events-none');
+      if (!splash || splash.classList.contains('splash-closing')) return;
+
+      splash.classList.add('splash-closing');
       setTimeout(() => {
+        if (video) {
+          try { video.pause(); } catch (_) {}
+        }
         splash.classList.add('hidden');
-      }, 300);
+      }, 720);
     }
+
 
     function navigateTo(screen) {
       ['home', 'price', 'registrations', 'sync'].forEach((name) => {
