@@ -5,10 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Rafaela Lopes — Micropigmentadora e Esteticista</title>
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Inter + Alex Brush / Great Vibes para reforço caligráfico e legibilidade -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -72,7 +70,6 @@
       overflow-x: hidden;
     }
 
-    /* Fundo em rosa suave com textura editorial sutil */
     .app-canvas {
       min-height: 100dvh;
       background:
@@ -81,7 +78,6 @@
       position: relative;
     }
 
-    /* Marca d'água esmaecida da logo original em todas as telas */
     .logo-watermark {
       position: fixed;
       inset: 0;
@@ -100,7 +96,6 @@
       transition: opacity 0.35s ease;
     }
 
-    /* Exibe a imagem original da logo sem alterações de cor, recorte ou distorção */
     .logo-original-img {
       width: 100%;
       height: auto;
@@ -110,7 +105,6 @@
       -webkit-user-drag: none;
     }
 
-    /* Animação inicial suave da logo original (sem alterar ou distorcer a imagem) */
     .splash-logo-entrance {
       opacity: 0;
       transform: translateY(14px) scale(0.94);
@@ -118,55 +112,21 @@
     }
 
     @keyframes smoothLogoEntrance {
-      0% {
-        opacity: 0;
-        transform: translateY(14px) scale(0.94);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      0% { opacity: 0; transform: translateY(14px) scale(0.94); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .replay-splash-anim .splash-logo-entrance {
-      animation: none;
-    }
-
-    /* Transição suave entre telas */
     .screen-enter {
       animation: screenFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     @keyframes screenFadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* Custom scrollbar discreto */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(20, 17, 18, 0.16);
-      border-radius: 9999px;
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 
   <script>
-    /**
-     * Tenta localizar automaticamente a imagem da logo na pasta (incluindo versão com espaço
-     * codificado %20 para GitHub Pages) e, se ainda não existir, exibe o fallback.
-     */
     const LOGO_CANDIDATES = [
       './Logo%20Rafaela%20Lopes-preto_3.png',
       'Logo%20Rafaela%20Lopes-preto_3.png',
@@ -184,21 +144,19 @@
         imgEl.src = LOGO_CANDIDATES[attempt];
         return;
       }
-
       imgEl.classList.add('hidden');
       if (slot === 'splash') {
-        const splashFallback = document.getElementById('splashFallbackBanner');
-        if (splashFallback) splashFallback.classList.remove('hidden');
+        const el = document.getElementById('splashFallbackBanner');
+        if (el) el.classList.remove('hidden');
       }
       if (slot === 'header') {
-        const fallbackTitle = document.getElementById('headerFallbackTitle');
-        if (fallbackTitle) fallbackTitle.classList.remove('hidden');
+        const el = document.getElementById('headerFallbackTitle');
+        if (el) el.classList.remove('hidden');
       }
     }
   </script>
 </head>
 <body>
-  <!-- Marca d'água esmaecida da logo original em todas as páginas -->
   <div id="globalWatermark" class="logo-watermark" aria-hidden="true">
     <div id="watermarkBox" class="logo-watermark-inner">
       <img
@@ -211,7 +169,6 @@
     </div>
   </div>
 
-  <!-- Toast / Mensagem de feedback sem alert() -->
   <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,440px)] hidden">
     <div id="toastCard" class="rounded-2xl px-4 py-3 shadow-ink border border-ink-900/15 bg-ink-900 text-blush-50 text-sm font-medium flex items-center justify-between gap-3">
       <span id="toastText">Mensagem</span>
@@ -221,21 +178,16 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 1. TELA DE ABERTURA / SPLASH SCREEN COM ANIMAÇÃO SUAVE DA LOGO REAL   -->
-  <!-- ===================================================================== -->
+  <!-- 1. TELA DE ABERTURA (3s) -->
   <section
     id="splashScreen"
     onclick="finishSplash(true)"
     class="fixed inset-0 z-40 flex flex-col items-center justify-between px-5 py-7 app-canvas cursor-pointer"
   >
     <div class="w-full max-w-md flex items-center justify-between z-10" onclick="event.stopPropagation()">
-      <span class="text-[11px] uppercase tracking-[0.22em] text-ink-600 font-medium">
-        Studio Preço
-      </span>
+      <span class="text-[11px] uppercase tracking-[0.22em] text-ink-600 font-medium">Studio Preço</span>
       <button
         type="button"
-        id="btnSkipSplash"
         onclick="finishSplash(true)"
         class="px-3.5 py-2 rounded-full text-xs font-semibold bg-white/75 hover:bg-white text-ink-900 border border-ink-900/15 shadow-sm transition active:scale-95"
       >
@@ -243,32 +195,8 @@
       </button>
     </div>
 
-    <!-- Área central com a imagem original da logo em animação suave -->
     <div class="w-full max-w-lg flex flex-col items-center justify-center my-auto z-10 px-2">
-      <div id="splashLogoContainer" class="w-full py-4 sm:py-6 flex flex-col items-center justify-center">
-        <img
-          id="splashLogoImg"
-          src="./Logo Rafaela Lopes-preto_2.png"
-          onerror="handleLogoFallback(this, 'splash')"
-          alt="Rafaela Lopes - Micropigmentadora e Esteticista"
-          class="splash-logo-entrance logo-original-img max-h-[240px] sm:max-h-[280px] mx-auto"
-        />
-
-        <!-- Aviso discreto apenas se o PNG ainda não tiver sido colocado na pasta ou selecionado -->
-        <div
-          id="splashMissingNotice"
-          onclick="event.stopPropagation()"
-          class="hidden splash-logo-entrance rounded-3xl bg-white/85 border border-ink-900/15 p-5 text-center space-y-3 shadow-card max-w-sm"
-        >
-          <p class="text-xs sm:text-sm font-semibold text-ink-900">
-            Selecione o arquivo original <span class="underline">Logo Rafaela Lopes-preto_2.png</span> para visualizar a abertura com a logo oficial intacta:
-          </p>
-          <label class="inline-block px-4 py-2.5 rounded-2xl bg-ink-900 hover:bg-ink-800 text-blush-50 text-xs font-semibold cursor-pointer shadow-ink transition">
-            Carregar Logo Original (.png)
-            <input
-    <!-- Área central com a imagem original da logo em animação suave (3s) -->
-    <div class="w-full max-w-lg flex flex-col items-center justify-center my-auto z-10 px-2">
-      <div id="splashLogoContainer" class="w-full py-4 sm:py-6 flex flex-col items-center justify-center">
+      <div class="w-full py-4 sm:py-6 flex flex-col items-center justify-center">
         <img
           id="splashLogoImg"
           src="./Logo%20Rafaela%20Lopes-preto_3.png"
@@ -276,57 +204,31 @@
           alt="Rafaela Lopes - Micropigmentadora e Esteticista"
           class="splash-logo-entrance logo-original-img max-h-[240px] sm:max-h-[280px] mx-auto"
         />
-
-        <!-- Exibido apenas se a imagem PNG ainda não estiver na mesma pasta do index.html -->
         <div id="splashFallbackBanner" class="hidden splash-logo-entrance text-center px-6 py-8">
-          <p class="font-script text-5xl sm:text-6xl text-ink-900 leading-none">
-            Rafaela Lopes
-          </p>
+          <p class="font-script text-5xl sm:text-6xl text-ink-900 leading-none">Rafaela Lopes</p>
           <p class="mt-3 text-[11px] sm:text-xs uppercase tracking-[0.26em] text-ink-800 font-medium">
             Micropigmentadora e Esteticista
           </p>
-          <p class="mt-3 text-[11px] text-ink-600">
-            Verifique se <strong>Logo Rafaela Lopes-preto_3.png</strong> está na mesma pasta do <strong>index.html</strong>.
-          </p>
         </div>
       </div>
-
-      <p class="mt-3 text-xs text-ink-600/85 text-center tracking-wide">
-        Toque na tela para abrir o menu
-      </p>
+      <p class="mt-3 text-xs text-ink-600/85 text-center tracking-wide">Toque na tela para abrir o menu</p>
     </div>
 
     <div class="w-full max-w-md flex items-center justify-center gap-3 z-10" onclick="event.stopPropagation()">
-      <button
-        type="button"
-        onclick="replaySplashAnimation()"
-        class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15 transition active:scale-95"
-      >
+      <button type="button" onclick="replaySplashAnimation()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15 transition">
         ↺ Rever abertura
       </button>
-      <button
-        type="button"
-        onclick="finishSplash(true)"
-        class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-ink-900 hover:bg-ink-800 text-blush-50 shadow-ink transition active:scale-95"
-      >
+      <button type="button" onclick="finishSplash(true)" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-ink-900 hover:bg-ink-800 text-blush-50 shadow-ink transition">
         Abrir menu principal
       </button>
     </div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- 2. APLICAÇÃO PRINCIPAL (INÍCIO, PREÇO, CADASTROS, SINCRONIZAR)      -->
-  <!-- ===================================================================== -->
+  <!-- 2. APLICAÇÃO PRINCIPAL -->
   <div id="mainApp" class="app-canvas flex flex-col justify-between pb-24 sm:pb-8">
-    <!-- Cabeçalho superior fixo/responsivo -->
     <header class="sticky top-0 z-20 backdrop-blur-md bg-blush-200/85 border-b border-ink-900/10">
-      <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onclick="navigateTo('home')"
-          class="flex items-center gap-2.5 min-w-0 text-left group"
-          title="Voltar ao Menu Principal"
-        >
+      <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 min-w-0 text-left">
           <img
             id="headerLogoImg"
             src="./Logo%20Rafaela%20Lopes-preto_3.png"
@@ -341,7 +243,6 @@
         </button>
 
         <div class="flex items-center gap-2 shrink-0">
-          <!-- Indicador de status de conexão -->
           <button
             type="button"
             onclick="navigateTo('sync')"
@@ -351,851 +252,299 @@
             <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
             <span id="headerSyncLabel">Local / Demo</span>
           </button>
-
           <button
             type="button"
-            onclick="openSplashPreview()"
-            class="px-2.5 py-1.5 rounded-xl bg-white/75 hover:bg-white text-ink-900 border border-ink-900/10 text-[11px] font-semibold transition active:scale-95 flex items-center gap-1"
-            title="Rever animação de abertura"
-            aria-label="Rever animação de abertura"
+            onclick="replaySplashAnimation()"
+            class="px-2.5 py-1.5 rounded-xl bg-white/75 hover:bg-white text-ink-900 border border-ink-900/10 text-[11px] font-semibold transition"
           >
-            <span>↺</span>
-            <span class="hidden sm:inline">Rever abertura</span>
+            ↺
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Conteúdo principal das telas -->
-    <main class="relative z-10 flex-1 w-full max-w-3xl mx-auto px-4 pt-5 pb-6">
-
-      <!-- ================================================================= -->
-      <!-- TELA INICIAL / MENU PRINCIPAL ("INÍCIO")                          -->
-      <!-- ================================================================= -->
+    <main class="relative z-10 flex-1 w-full max-w-4xl mx-auto px-4 pt-5 pb-6">
+      <!-- INÍCIO -->
       <section id="screen-home" class="screen-enter space-y-5">
-        <!-- Cartão de boas-vindas com a logo em destaque suave -->
-        <div class="rounded-3xl bg-white/75 backdrop-blur-xs border border-ink-900/10 p-5 sm:p-6 shadow-card">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="rounded-3xl bg-white/75 border border-ink-900/10 p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-blush-300/70 text-ink-900 mb-2">
+              Menu Principal
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-ink-900 tracking-tight">Gestão e Precificação do Studio</h2>
+            <p class="text-xs sm:text-sm text-ink-600 mt-1">
+              Comparativo com 6% de impostos invisíveis e margem fixa de 35% sobre os custos dos produtos.
+            </p>
+          </div>
+          <div class="flex items-center gap-4 shrink-0">
             <div>
-              <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-blush-300/70 text-ink-900 mb-2">
-                Menu Principal
-              </span>
-              <h2 class="text-xl sm:text-2xl font-bold text-ink-900 tracking-tight">
-                Gestão e Precificação do Studio
-              </h2>
-              <p class="text-xs sm:text-sm text-ink-600 mt-1">
-                Escolha uma área abaixo para calcular preços sugeridos, cadastrar produtos e receitas ou sincronizar com a planilha.
-              </p>
+              <span class="block text-[11px] text-ink-600">Serviços</span>
+              <span id="homeServicesCount" class="text-lg font-bold text-ink-900">0</span>
             </div>
-
-            <div class="flex items-center gap-3 sm:flex-col sm:items-end shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-ink-900/10">
-              <div class="text-left sm:text-right">
-                <span class="block text-[11px] text-ink-600">Serviços ativos</span>
-                <span id="homeServicesCount" class="text-lg font-bold text-ink-900">4</span>
-              </div>
-              <div class="h-6 w-px sm:h-px sm:w-16 bg-ink-900/10"></div>
-              <div class="text-left sm:text-right">
-                <span class="block text-[11px] text-ink-600">Produtos cadastrados</span>
-                <span id="homeProductsCount" class="text-lg font-bold text-ink-900">6</span>
-              </div>
+            <div>
+              <span class="block text-[11px] text-ink-600">Produtos</span>
+              <span id="homeProductsCount" class="text-lg font-bold text-ink-900">0</span>
             </div>
           </div>
         </div>
 
-        <!-- Menu principal com 3 grandes botões/cards solicitados -->
         <div class="grid grid-cols-1 gap-4">
-          <!-- 1. PREÇO -->
-          <button
-            type="button"
-            onclick="navigateTo('price')"
-            class="group w-full text-left rounded-3xl bg-ink-900 hover:bg-ink-800 text-blush-50 p-5 sm:p-6 shadow-ink transition active:scale-[0.99] flex items-center justify-between gap-4"
-          >
-            <div class="flex items-start sm:items-center gap-4">
-              <div class="w-12 h-12 rounded-2xl bg-blush-200 text-ink-900 flex items-center justify-center shrink-0 font-bold text-lg shadow-sm">
-                R$
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <h3 class="text-lg font-bold text-white">Preço</h3>
-                  <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-blush-300/20 text-blush-200 font-medium">
-                    Calculadora
-                  </span>
-                </div>
-                <p class="text-xs sm:text-sm text-blush-200/85 mt-1">
-                  Verificar o preço sugerido dos serviços, custo de insumos vinculados e margem de lucro.
-                </p>
-              </div>
+          <button type="button" onclick="navigateTo('price')" class="w-full text-left rounded-3xl bg-ink-900 hover:bg-ink-800 text-blush-50 p-5 sm:p-6 shadow-ink transition flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-white">Preço</h3>
+              <p class="text-xs sm:text-sm text-blush-200/85 mt-1">Comparar Preço Atual vs Preço Sugerido e margem real de cada serviço.</p>
             </div>
-            <span class="w-10 h-10 rounded-full bg-white/10 group-hover:bg-white/20 flex items-center justify-center text-blush-100 text-lg shrink-0 transition">
-              →
-            </span>
+            <span class="text-xl">→</span>
           </button>
 
-          <!-- 2. CADASTROS -->
-          <button
-            type="button"
-            onclick="navigateTo('registrations')"
-            class="group w-full text-left rounded-3xl bg-white/80 hover:bg-white text-ink-900 border border-ink-900/12 p-5 sm:p-6 shadow-card transition active:scale-[0.99] flex items-center justify-between gap-4"
-          >
-            <div class="flex items-start sm:items-center gap-4">
-              <div class="w-12 h-12 rounded-2xl bg-blush-300 text-ink-900 flex items-center justify-center shrink-0 font-bold text-lg">
-                +
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <h3 class="text-lg font-bold text-ink-900">Cadastros</h3>
-                  <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-blush-200 text-ink-800 font-medium">
-                    Produtos & Vínculos
-                  </span>
-                </div>
-                <p class="text-xs sm:text-sm text-ink-600 mt-1">
-                  Cadastrar novo produto e vincular produtos ao serviço para compor o custo por sessão.
-                </p>
-              </div>
+          <button type="button" onclick="navigateTo('registrations')" class="w-full text-left rounded-3xl bg-white/80 hover:bg-white text-ink-900 border border-ink-900/12 p-5 sm:p-6 shadow-card transition flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-ink-900">Cadastros</h3>
+              <p class="text-xs sm:text-sm text-ink-600 mt-1">Cadastrar novo Produto e Vincular Produtos ao Serviço.</p>
             </div>
-            <span class="w-10 h-10 rounded-full bg-blush-200 group-hover:bg-blush-300 flex items-center justify-center text-ink-900 text-lg shrink-0 transition">
-              →
-            </span>
+            <span class="text-xl">→</span>
           </button>
 
-          <!-- 3. SINCRONIZAR -->
-          <button
-            type="button"
-            onclick="navigateTo('sync')"
-            class="group w-full text-left rounded-3xl bg-blush-100/90 hover:bg-blush-50 text-ink-900 border border-ink-900/15 p-5 sm:p-6 shadow-card transition active:scale-[0.99] flex items-center justify-between gap-4"
-          >
-            <div class="flex items-start sm:items-center gap-4">
-              <div class="w-12 h-12 rounded-2xl bg-white border border-ink-900/15 text-ink-900 flex items-center justify-center shrink-0 font-bold text-lg">
-                ⇄
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <h3 class="text-lg font-bold text-ink-900">Sincronizar</h3>
-                  <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-ink-900 text-blush-100 font-medium">
-                    PIN & Planilha
-                  </span>
-                </div>
-                <p class="text-xs sm:text-sm text-ink-600 mt-1">
-                  Conectar à URL do Google Apps Script, validar o PIN de acesso e sincronizar dados.
-                </p>
-              </div>
+          <button type="button" onclick="navigateTo('sync')" class="w-full text-left rounded-3xl bg-blush-100/90 hover:bg-blush-50 text-ink-900 border border-ink-900/15 p-5 sm:p-6 shadow-card transition flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-ink-900">Sincronizar</h3>
+              <p class="text-xs sm:text-sm text-ink-600 mt-1">Atualizar serviços, produtos e receitas via PIN no Google Sheets.</p>
             </div>
-            <span class="w-10 h-10 rounded-full bg-white border border-ink-900/10 group-hover:bg-blush-200 flex items-center justify-center text-ink-900 text-lg shrink-0 transition">
-              →
-            </span>
+            <span class="text-xl">→</span>
           </button>
         </div>
 
-        <!-- Resumo rápido de serviços -->
         <div class="rounded-3xl bg-white/65 border border-ink-900/10 p-4 sm:p-5">
           <div class="flex items-center justify-between mb-3">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-ink-700">
-              Prévia de Preços Sugeridos
-            </h4>
-            <button type="button" onclick="navigateTo('price')" class="text-xs font-semibold text-ink-900 underline underline-offset-4">
-              Ver calculadora completa
-            </button>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-ink-700">Prévia Comparativa</h4>
+            <button type="button" onclick="navigateTo('price')" class="text-xs font-semibold text-ink-900 underline">Ver todos</button>
           </div>
           <div id="homeQuickPrices" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- TELA PREÇO (CALCULADORA DE PREÇO SUGERIDO DO SERVIÇO)             -->
-      <!-- ================================================================= -->
+      <!-- PREÇO (COMPARATIVO SEM SELETOR DE MARGEM) -->
       <section id="screen-price" class="screen-enter hidden space-y-5">
         <div class="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onclick="navigateTo('home')"
-            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15 transition active:scale-95"
-          >
+          <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15">
             ← Início
           </button>
           <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">
-            Preço Sugerido
+            Impostos 6% · Margem Fixa 35%
           </span>
         </div>
 
-        <div class="rounded-3xl bg-white/80 backdrop-blur-xs border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-5">
-          <div>
-            <h2 class="text-xl font-bold text-ink-900">Calculadora de Preço do Serviço</h2>
-            <p class="text-xs sm:text-sm text-ink-600 mt-1">
-              Selecione um procedimento e ajuste margem de lucro, taxa operacional e custo de sessão para visualizar o valor sugerido.
-            </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-white/85 border border-ink-900/10 p-4">
+            <span class="text-[11px] uppercase tracking-wider text-ink-600 block">Serviços analisados</span>
+            <strong id="kpiTotalServices" class="text-2xl font-bold text-ink-900">0</strong>
+          </div>
+          <div class="rounded-2xl bg-white/85 border border-ink-900/10 p-4">
+            <span class="text-[11px] uppercase tracking-wider text-ink-600 block">Abaixo do sugerido</span>
+            <strong id="kpiBelowSuggested" class="text-2xl font-bold text-red-700">0</strong>
+          </div>
+          <div class="rounded-2xl bg-ink-900 text-blush-50 p-4">
+            <span class="text-[11px] uppercase tracking-wider text-blush-200 block">Margem real média</span>
+            <strong id="kpiAvgMargin" class="text-2xl font-bold text-white">0,0%</strong>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-white/85 border border-ink-900/12 p-4 sm:p-5 shadow-card space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-ink-900">Comparativo: Preço Atual vs Preço Sugerido</h2>
+              <p class="text-xs text-ink-600">Custo c/ 6% impostos = Custos × 1,06 · Preço Sugerido (35%) = Custo c/ impostos ÷ 0,65.</p>
+            </div>
+            <input
+              id="priceSearchInput"
+              type="text"
+              oninput="renderPriceComparison()"
+              placeholder="Buscar ID ou serviço..."
+              class="rounded-xl bg-blush-50 border border-ink-900/15 px-3.5 py-2 text-xs sm:text-sm text-ink-900 w-full sm:w-60"
+            />
           </div>
 
-          <!-- Seletor rápido de serviço -->
-          <div>
-            <label for="priceServiceSelect" class="block text-xs font-semibold uppercase tracking-wider text-ink-700 mb-2">
-              Serviço selecionado
-            </label>
-            <select
-              id="priceServiceSelect"
-              onchange="renderPriceCalculator()"
-              class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-3 text-sm font-medium text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-            ></select>
-          </div>
-
-          <!-- Cartão de destaque do preço sugerido -->
-          <div class="rounded-2xl bg-ink-900 text-blush-50 p-5 shadow-ink">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <span class="text-xs uppercase tracking-widest text-blush-200">Preço Sugerido</span>
-              <span id="priceProfitBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blush-300/20 text-blush-100">
-                Lucro estimado: R$ 0,00
-              </span>
-            </div>
-            <div id="suggestedPriceDisplay" class="text-3xl sm:text-4xl font-bold text-white mt-2 tracking-tight">
-              R$ 0,00
-            </div>
-            <p id="priceBreakdownSummary" class="text-xs text-blush-200/85 mt-2">
-              Baseado nos insumos vinculados e parâmetros atuais.
-            </p>
-          </div>
-
-          <!-- Controles de margem, estrutura/tempo e arredondamento -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="rounded-2xl bg-blush-50/90 border border-ink-900/10 p-4">
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="marginSlider" class="text-xs font-semibold text-ink-900">
-                  Margem de Lucro (%)
-                </label>
-                <span id="marginValueLabel" class="text-sm font-bold text-ink-900">65%</span>
-              </div>
-              <input
-                id="marginSlider"
-                type="range"
-                min="10"
-                max="300"
-                step="5"
-                value="65"
-                oninput="syncMarginFromSlider()"
-                class="w-full accent-[#141112] cursor-pointer"
-              />
-              <div class="flex justify-between text-[11px] text-ink-500 mt-1">
-                <span>10%</span>
-                <span>150%</span>
-                <span>300%</span>
-              </div>
-            </div>
-
-            <div class="rounded-2xl bg-blush-50/90 border border-ink-900/10 p-4">
-              <label for="overheadInput" class="block text-xs font-semibold text-ink-900 mb-1.5">
-                Custo Fixo / Hora / Estrutura (R$)
-              </label>
-              <input
-                id="overheadInput"
-                type="number"
-                min="0"
-                step="5"
-                value="35"
-                oninput="renderPriceCalculator()"
-                class="w-full rounded-xl bg-white border border-ink-900/15 px-3 py-2 text-sm font-semibold text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-              />
-              <span class="block text-[11px] text-ink-500 mt-1">
-                Cadeira, esterilização, energia e tempo profissional
-              </span>
-            </div>
-          </div>
-
-          <!-- Detalhamento de custos e insumos vinculados -->
-          <div class="space-y-3 pt-2 border-t border-ink-900/10">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-ink-900">Insumos Vinculados ao Serviço</h3>
-              <button
-                type="button"
-                onclick="openRegistrationSubscreen('link')"
-                class="text-xs font-semibold text-ink-900 underline underline-offset-4"
-              >
-                + Ajustar vínculos
-              </button>
-            </div>
-
-            <div id="priceLinkedItemsList" class="space-y-2"></div>
-
-            <div class="rounded-2xl bg-blush-100 border border-ink-900/10 p-4 space-y-1.5 text-xs sm:text-sm">
-              <div class="flex justify-between text-ink-700">
-                <span>Total de produtos / doses na sessão:</span>
-                <strong id="detailProductsCost" class="text-ink-900">R$ 0,00</strong>
-              </div>
-              <div class="flex justify-between text-ink-700">
-                <span>Custo fixo / estrutura por atendimento:</span>
-                <strong id="detailOverheadCost" class="text-ink-900">R$ 0,00</strong>
-              </div>
-              <div class="flex justify-between text-ink-900 font-semibold pt-1.5 border-t border-ink-900/10">
-                <span>Custo total da sessão:</span>
-                <strong id="detailTotalCost">R$ 0,00</strong>
-              </div>
-            </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-ink-900/15 text-[11px] uppercase tracking-wider text-ink-600">
+                  <th class="py-2.5 pr-3">Serviço</th>
+                  <th class="py-2.5 px-2 text-right">Custo c/ 6%</th>
+                  <th class="py-2.5 px-2 text-right">Preço Atual</th>
+                  <th class="py-2.5 px-2 text-right">Sugerido (35%)</th>
+                  <th class="py-2.5 px-2 text-right">Diferença</th>
+                  <th class="py-2.5 pl-2 text-right">Margem Real</th>
+                </tr>
+              </thead>
+              <tbody id="priceComparisonBody" class="divide-y divide-ink-900/10"></tbody>
+            </table>
           </div>
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- TELA CADASTROS (MENU COM CADASTRAR PRODUTO E VINCULAR AO SERVIÇO)  -->
-      <!-- ================================================================= -->
+      <!-- CADASTROS -->
       <section id="screen-registrations" class="screen-enter hidden space-y-5">
         <div class="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onclick="navigateTo('home')"
-            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15 transition active:scale-95"
-          >
+          <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15">
             ← Início
           </button>
-          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">
-            Cadastros
-          </span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">Cadastros</span>
         </div>
 
-        <!-- Menu interno da tela Cadastros -->
-        <div class="rounded-3xl bg-white/80 backdrop-blur-xs border border-ink-900/12 p-5 shadow-card">
-          <h2 class="text-xl font-bold text-ink-900">Central de Cadastros</h2>
-          <p class="text-xs sm:text-sm text-ink-600 mt-1">
-            Escolha entre cadastrar um novo produto ou vincular produtos às sessões de cada serviço.
-          </p>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-            <button
-              type="button"
-              id="tabBtnProduct"
-              onclick="openRegistrationSubscreen('product')"
-              class="rounded-2xl p-4 text-left border transition active:scale-[0.99] bg-ink-900 text-blush-50 border-ink-900 shadow-sm"
-            >
-              <div class="text-xs font-semibold uppercase tracking-wider opacity-80">Opção 1</div>
-              <div class="text-base font-bold mt-0.5">Cadastrar novo Produto</div>
-              <p class="text-xs opacity-80 mt-1">Pigmentos, anestésicos, lâminas, descartáveis e ativos.</p>
-            </button>
-
-            <button
-              type="button"
-              id="tabBtnLink"
-              onclick="openRegistrationSubscreen('link')"
-              class="rounded-2xl p-4 text-left border transition active:scale-[0.99] bg-blush-50 hover:bg-blush-100 text-ink-900 border-ink-900/15"
-            >
-              <div class="text-xs font-semibold uppercase tracking-wider text-ink-600">Opção 2</div>
-              <div class="text-base font-bold mt-0.5">Vincular Produtos ao Serviço</div>
-              <p class="text-xs text-ink-600 mt-1">Defina quantidades por atendimento e veja o custo ao vivo.</p>
-            </button>
-          </div>
+        <div class="rounded-3xl bg-white/80 border border-ink-900/12 p-5 shadow-card grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="tabBtnProduct" onclick="openRegistrationSubscreen('product')" class="rounded-2xl p-4 text-left border bg-ink-900 text-blush-50 border-ink-900">
+            <div class="text-base font-bold">Cadastrar novo Produto</div>
+            <p class="text-xs opacity-80 mt-1">Embalagem, rendimento e custo unitário.</p>
+          </button>
+          <button type="button" id="tabBtnLink" onclick="openRegistrationSubscreen('link')" class="rounded-2xl p-4 text-left border bg-blush-50 text-ink-900 border-ink-900/15">
+            <div class="text-base font-bold">Vincular Produtos ao Serviço</div>
+            <p class="text-xs text-ink-600 mt-1">Ficha de consumo por sessão.</p>
+          </button>
         </div>
 
-        <!-- SUBTELA A: CADASTRAR NOVO PRODUTO -->
-        <div id="subscreen-product" class="rounded-3xl bg-white/85 backdrop-blur-xs border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-lg font-bold text-ink-900">Cadastrar novo Produto</h3>
-            <span class="text-[11px] px-2.5 py-1 rounded-full bg-blush-200 text-ink-900 font-semibold">
-              Custo Unitário Automático
-            </span>
-          </div>
-
+        <div id="subscreen-product" class="rounded-3xl bg-white/85 border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-4">
+          <h3 class="text-lg font-bold text-ink-900">Cadastrar novo Produto</h3>
           <form id="productForm" onsubmit="handleSaveProduct(event)" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="prodName" class="block text-xs font-semibold text-ink-800 mb-1.5">
-                  Nome do Produto *
-                </label>
-                <input
-                  id="prodName"
-                  type="text"
-                  required
-                  placeholder="Ex.: Pigmento Orgânico Ruby"
-                  class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-                />
-              </div>
-
-              <div>
-                <label for="prodCategory" class="block text-xs font-semibold text-ink-800 mb-1.5">
-                  Categoria
-                </label>
-                <select
-                  id="prodCategory"
-                  class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-                >
-                  <option value="Micropigmentação">Micropigmentação</option>
-                  <option value="Estética Facial">Estética Facial</option>
-                  <option value="Sobrancelhas & Cílios">Sobrancelhas & Cílios</option>
-                  <option value="Descartáveis & Biossegurança">Descartáveis & Biossegurança</option>
-                </select>
-              </div>
+              <input id="prodName" type="text" required placeholder="Nome do produto" class="rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+              <input id="prodCategory" type="text" value="Geral" placeholder="Categoria" class="rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label for="prodPrice" class="block text-xs font-semibold text-ink-800 mb-1.5">
-                  Valor da Embalagem (R$) *
-                </label>
-                <input
-                  id="prodPrice"
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  required
-                  placeholder="180.00"
-                  oninput="updateLiveUnitCostPreview()"
-                  class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-                />
-              </div>
-
-              <div>
-                <label for="prodYield" class="block text-xs font-semibold text-ink-800 mb-1.5">
-                  Rendimento (aplicações/doses) *
-                </label>
-                <input
-                  id="prodYield"
-                  type="number"
-                  min="1"
-                  step="1"
-                  required
-                  placeholder="30"
-                  oninput="updateLiveUnitCostPreview()"
-                  class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-                />
-              </div>
-
-              <div>
-                <label for="prodUnitLabel" class="block text-xs font-semibold text-ink-800 mb-1.5">
-                  Unidade de Medida
-                </label>
-                <input
-                  id="prodUnitLabel"
-                  type="text"
-                  value="aplicação"
-                  placeholder="aplicação, gota, ml..."
-                  class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-                />
-              </div>
+              <input id="prodPrice" type="number" min="0.01" step="0.01" required placeholder="Valor embalagem (R$)" oninput="updateLiveUnitCostPreview()" class="rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+              <input id="prodYield" type="number" min="0.01" step="0.01" required placeholder="Rendimento" oninput="updateLiveUnitCostPreview()" class="rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+              <input id="prodUnitLabel" type="text" value="dose" placeholder="Unidade" class="rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
             </div>
-
-            <!-- Prévia do custo unitário -->
-            <div class="rounded-2xl bg-blush-100 border border-ink-900/10 px-4 py-3 flex items-center justify-between">
-              <span class="text-xs font-medium text-ink-700">Custo estimado por dose/aplicação:</span>
-              <strong id="liveUnitCostPreview" class="text-sm font-bold text-ink-900">R$ 0,00</strong>
+            <div class="rounded-2xl bg-blush-100 px-4 py-3 flex justify-between text-xs sm:text-sm">
+              <span>Custo unitário estimado:</span>
+              <strong id="liveUnitCostPreview">R$ 0,00</strong>
             </div>
-
-            <button
-              type="submit"
-              class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-ink-900 hover:bg-ink-800 text-blush-50 text-sm font-semibold shadow-ink transition active:scale-[0.99]"
-            >
-              Salvar Produto
-            </button>
+            <button type="submit" class="px-6 py-3 rounded-2xl bg-ink-900 text-blush-50 text-sm font-semibold">Salvar Produto</button>
           </form>
-
-          <!-- Lista de produtos cadastrados -->
-          <div class="pt-4 border-t border-ink-900/10">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-ink-700 mb-3">
-              Produtos Cadastrados
-            </h4>
-            <div id="registeredProductsList" class="space-y-2"></div>
-          </div>
+          <div id="registeredProductsList" class="space-y-2 pt-3 border-t border-ink-900/10"></div>
         </div>
 
-        <!-- SUBTELA B: VINCULAR PRODUTOS AO SERVIÇO -->
-        <div id="subscreen-link" class="hidden rounded-3xl bg-white/85 backdrop-blur-xs border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-lg font-bold text-ink-900">Vincular Produtos ao Serviço</h3>
-              <p class="text-xs text-ink-600">Monte a ficha de consumo de cada procedimento.</p>
-            </div>
-          </div>
-
-          <!-- Criar novo serviço rapidamente se desejar -->
-          <div class="rounded-2xl bg-blush-50 border border-ink-900/10 p-3.5 flex flex-col sm:flex-row gap-2.5">
-            <input
-              id="newServiceNameInput"
-              type="text"
-              placeholder="Novo serviço (ex.: Nanoblading, Dermaplaning...)"
-              class="flex-1 rounded-xl bg-white border border-ink-900/15 px-3.5 py-2 text-xs sm:text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-            />
-            <button
-              type="button"
-              onclick="handleAddService()"
-              class="px-4 py-2 rounded-xl bg-blush-300 hover:bg-blush-400 text-ink-900 text-xs sm:text-sm font-semibold transition active:scale-95 shrink-0"
-            >
-              + Criar Serviço
-            </button>
-          </div>
-
-          <!-- Escolher serviço para editar vínculos -->
-          <div>
-            <label for="linkServiceSelect" class="block text-xs font-semibold uppercase tracking-wider text-ink-700 mb-1.5">
-              Serviço a configurar
-            </label>
-            <select
-              id="linkServiceSelect"
-              onchange="renderServiceLinking()"
-              class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-3 text-sm font-medium text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-            ></select>
-          </div>
-
-          <!-- Adicionar produto ao serviço -->
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-blush-100/70 rounded-2xl p-4 border border-ink-900/10">
+        <div id="subscreen-link" class="hidden rounded-3xl bg-white/85 border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-4">
+          <h3 class="text-lg font-bold text-ink-900">Vincular Produtos ao Serviço</h3>
+          <select id="linkServiceSelect" onchange="renderServiceLinking()" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-3 text-sm"></select>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-blush-100/70 rounded-2xl p-4">
             <div class="sm:col-span-7">
-              <label for="linkProductSelect" class="block text-xs font-semibold text-ink-800 mb-1">
-                Produto
-              </label>
-              <select
-                id="linkProductSelect"
-                class="w-full rounded-xl bg-white border border-ink-900/15 px-3 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-              ></select>
+              <select id="linkProductSelect" class="w-full rounded-xl bg-white border border-ink-900/15 px-3 py-2.5 text-sm"></select>
             </div>
             <div class="sm:col-span-2">
-              <label for="linkQtyInput" class="block text-xs font-semibold text-ink-800 mb-1">
-                Qtd / Sessão
-              </label>
-              <input
-                id="linkQtyInput"
-                type="number"
-                min="0.25"
-                step="0.25"
-                value="1"
-                class="w-full rounded-xl bg-white border border-ink-900/15 px-3 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-              />
+              <input id="linkQtyInput" type="number" min="0.01" step="0.01" value="1" class="w-full rounded-xl bg-white border border-ink-900/15 px-3 py-2.5 text-sm" />
             </div>
             <div class="sm:col-span-3">
-              <button
-                type="button"
-                onclick="handleAttachProductToService()"
-                class="w-full py-2.5 px-4 rounded-xl bg-ink-900 hover:bg-ink-800 text-blush-50 text-xs sm:text-sm font-semibold transition active:scale-95"
-              >
-                Vincular
-              </button>
+              <button type="button" onclick="handleAttachProductToService()" class="w-full py-2.5 px-4 rounded-xl bg-ink-900 text-blush-50 text-sm font-semibold">Vincular</button>
             </div>
           </div>
-
-          <!-- Lista de produtos já vinculados ao serviço -->
-          <div class="space-y-2">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-ink-700">
-              Produtos Vinculados a Este Serviço
-            </h4>
-            <div id="linkedProductsForServiceList" class="space-y-2"></div>
-          </div>
-
-          <!-- Resumo ao vivo do custo e preço sugerido -->
-          <div class="rounded-2xl bg-ink-900 text-blush-50 p-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span class="text-xs text-blush-200 block">Custo de insumos do serviço</span>
-              <strong id="linkLiveMaterialCost" class="text-lg font-bold text-white">R$ 0,00</strong>
-            </div>
-            <div class="text-right">
-              <span class="text-xs text-blush-200 block">Preço sugerido estimado</span>
-              <strong id="linkLiveSuggestedPrice" class="text-lg font-bold text-blush-200">R$ 0,00</strong>
-            </div>
-          </div>
+          <div id="linkedProductsForServiceList" class="space-y-2"></div>
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- TELA SINCRONIZAR (URL DO APPS SCRIPT, PIN E MARCA D'ÁGUA)         -->
-      <!-- ================================================================= -->
+      <!-- SINCRONIZAR -->
       <section id="screen-sync" class="screen-enter hidden space-y-5">
         <div class="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onclick="navigateTo('home')"
-            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15 transition active:scale-95"
-          >
+          <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15">
             ← Início
           </button>
-          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">
-            Sincronizar & Conexão
-          </span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">Sincronizar</span>
         </div>
 
-        <div class="rounded-3xl bg-white/85 backdrop-blur-xs border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-5">
-          <div>
-            <h2 class="text-xl font-bold text-ink-900">Conexão com Google Sheets & PIN</h2>
-            <p class="text-xs sm:text-sm text-ink-600 mt-1">
-              Informe a URL do seu Web App do Google Apps Script (<code class="text-ink-900 font-semibold">/exec</code>) e o PIN de acesso. Os dados ficam salvos localmente no navegador/dispositivo e nunca são fixados no código-fonte.
-            </p>
+        <form id="syncConfigForm" onsubmit="handleSaveAndSync(event)" class="rounded-3xl bg-white/85 border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-4">
+          <h2 class="text-lg font-bold text-ink-900">Google Apps Script & PIN</h2>
+          <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+          <input id="accessPinInput" type="password" placeholder="PIN de acesso" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+          <div class="flex flex-wrap gap-3">
+            <button type="submit" id="btnSyncNow" class="px-5 py-3 rounded-2xl bg-ink-900 text-blush-50 text-sm font-semibold">Salvar e Sincronizar</button>
+            <button type="button" onclick="handleClearLocalData()" class="px-4 py-3 rounded-2xl bg-white text-ink-700 text-xs font-semibold border border-ink-900/15">Limpar cache local</button>
           </div>
-
-          <!-- Status da sincronização -->
-          <div id="syncStatusBox" class="rounded-2xl bg-blush-100 border border-ink-900/12 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-ink-600 block">Status atual</span>
-              <strong id="syncStatusTitle" class="text-sm font-bold text-ink-900">Modo local de demonstração ativo</strong>
-              <p id="syncStatusDetail" class="text-xs text-ink-600 mt-0.5">
-                Configure a URL e o PIN para sincronizar com sua planilha ou use os dados de exemplo.
-              </p>
-            </div>
-            <span id="lastSyncTime" class="text-[11px] font-medium text-ink-700 bg-white/80 px-3 py-1.5 rounded-xl border border-ink-900/10 shrink-0">
-              Última sync: nunca
-            </span>
-          </div>
-
-          <form id="syncConfigForm" onsubmit="handleSaveAndSync(event)" class="space-y-4">
-            <div>
-              <label for="scriptUrlInput" class="block text-xs font-semibold text-ink-800 mb-1.5">
-                URL do Web App (Google Apps Script)
-              </label>
-              <input
-                id="scriptUrlInput"
-                type="url"
-                placeholder="https://script.google.com/macros/s/SEU_ID/exec"
-                class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-              />
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="accessPinInput" class="block text-xs font-semibold text-ink-800 mb-1.5">
-                  PIN de Acesso (salvo apenas localmente)
-                </label>
-                <div class="relative">
-                  <input
-                    id="accessPinInput"
-                    type="password"
-                    autocomplete="off"
-                    placeholder="Digite seu PIN de acesso"
-                    class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 pr-16 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-                  />
-                  <button
-                    type="button"
-                    onclick="togglePinVisibility()"
-                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink-700 hover:text-ink-900 px-2 py-1"
-                  >
-                    Ver
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label for="expectedPinTestInput" class="block text-xs font-semibold text-ink-800 mb-1.5">
-                  PIN de Teste Local (opcional para simular validação)
-                </label>
-                <input
-                  id="expectedPinTestInput"
-                  type="text"
-                  autocomplete="off"
-                  placeholder="Ex.: PIN de teste local"
-                  class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900"
-                />
-                <span class="block text-[11px] text-ink-500 mt-1">
-                  Se preenchido sem URL do Script, valida o PIN localmente.
-                </span>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap gap-3 pt-1">
-              <button
-                type="submit"
-                id="btnSyncNow"
-                class="px-5 py-3 rounded-2xl bg-ink-900 hover:bg-ink-800 text-blush-50 text-sm font-semibold shadow-ink transition active:scale-95"
-              >
-                Salvar e Sincronizar Agora
-              </button>
-
-              <button
-                type="button"
-                onclick="handlePushLocalChanges()"
-                class="px-4 py-3 rounded-2xl bg-blush-200 hover:bg-blush-300 text-ink-900 text-sm font-semibold border border-ink-900/15 transition active:scale-95"
-              >
-                Enviar Alterações (POST)
-              </button>
-
-              <button
-                type="button"
-                onclick="handleClearLocalCredentials()"
-                class="px-4 py-3 rounded-2xl bg-white hover:bg-blush-50 text-ink-700 text-xs font-semibold border border-ink-900/15 transition active:scale-95"
-              >
-                Limpar URL / PIN
-              </button>
-            </div>
-          </form>
-
-          <!-- Personalização da marca d'água / logo oficial -->
-          <div class="pt-5 border-t border-ink-900/10 space-y-3">
-            <h3 class="text-sm font-bold text-ink-900">Logo / Marca d'água no Fundo</h3>
-            <p class="text-xs text-ink-600">
-              O app carrega automaticamente o arquivo <code class="text-ink-900 font-semibold">Logo Rafaela Lopes-preto_3.png</code> da mesma pasta sem alterar a arte original.
-            </p>
-
-            <div class="flex flex-wrap items-center gap-3">
-              <div class="flex items-center gap-2">
-                <label for="watermarkOpacityRange" class="text-xs text-ink-700 font-medium">Opacidade da marca d'água:</label>
-                <input
-                  id="watermarkOpacityRange"
-                  type="range"
-                  min="3"
-                  max="22"
-                  value="8"
-                  oninput="updateWatermarkOpacity()"
-                  class="w-28 accent-[#141112]"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+          <p id="lastSyncTime" class="text-xs text-ink-600">Última sync: nunca</p>
+        </form>
       </section>
     </main>
 
-    <!-- Barra de navegação inferior mobile-first -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-md border-t border-ink-900/12">
-      <div class="max-w-3xl mx-auto grid grid-cols-4 px-2 py-1.5">
-        <button
-          type="button"
-          id="nav-home"
-          onclick="navigateTo('home')"
-          class="nav-item flex flex-col items-center justify-center py-2 rounded-2xl text-ink-900 bg-blush-200/80 font-semibold transition"
-        >
-          <span class="text-base leading-none">⌂</span>
-          <span class="text-[11px] mt-1">Início</span>
-        </button>
-
-        <button
-          type="button"
-          id="nav-price"
-          onclick="navigateTo('price')"
-          class="nav-item flex flex-col items-center justify-center py-2 rounded-2xl text-ink-600 hover:text-ink-900 font-medium transition"
-        >
-          <span class="text-base leading-none">R$</span>
-          <span class="text-[11px] mt-1">Preço</span>
-        </button>
-
-        <button
-          type="button"
-          id="nav-registrations"
-          onclick="navigateTo('registrations')"
-          class="nav-item flex flex-col items-center justify-center py-2 rounded-2xl text-ink-600 hover:text-ink-900 font-medium transition"
-        >
-          <span class="text-base leading-none">+</span>
-          <span class="text-[11px] mt-1">Cadastros</span>
-        </button>
-
-        <button
-          type="button"
-          id="nav-sync"
-          onclick="navigateTo('sync')"
-          class="nav-item flex flex-col items-center justify-center py-2 rounded-2xl text-ink-600 hover:text-ink-900 font-medium transition"
-        >
-          <span class="text-base leading-none">⇄</span>
-          <span class="text-[11px] mt-1">Sincronizar</span>
-        </button>
+      <div class="max-w-4xl mx-auto grid grid-cols-4 px-2 py-1.5">
+        <button type="button" id="nav-home" onclick="navigateTo('home')" class="py-2 rounded-2xl text-xs font-semibold text-ink-900 bg-blush-200">Início</button>
+        <button type="button" id="nav-price" onclick="navigateTo('price')" class="py-2 rounded-2xl text-xs font-medium text-ink-600">Preço</button>
+        <button type="button" id="nav-registrations" onclick="navigateTo('registrations')" class="py-2 rounded-2xl text-xs font-medium text-ink-600">Cadastros</button>
+        <button type="button" id="nav-sync" onclick="navigateTo('sync')" class="py-2 rounded-2xl text-xs font-medium text-ink-600">Sincronizar</button>
       </div>
     </nav>
   </div>
 
   <script>
-    /**
-     * Chaves de armazenamento local, estado inicial de demonstração e utilitários globais
-     */
+    const TAX_MULTIPLIER = 1.06; // 6% de impostos invisíveis
+    const TARGET_MARGIN = 0.35;  // Margem fixa de 35%
+
     const STORAGE_KEYS = {
-      STATE: 'rl_studio_app_state_v1',
+      STATE: 'rl_studio_app_state_v2',
       SCRIPT_URL: 'rl_studio_script_url_v1',
       PIN: 'rl_studio_access_pin_v1',
-      TEST_PIN: 'rl_studio_test_pin_v1',
-      LAST_SYNC: 'rl_studio_last_sync_v1',
-      WATERMARK_OPACITY: 'rl_studio_watermark_opacity_v1',
-      CUSTOM_LOGO: 'rl_studio_custom_logo_v1'
+      LAST_SYNC: 'rl_studio_last_sync_v1'
     };
 
     const DEFAULT_STATE = {
-      marginPercent: 65,
-      overheadCost: 35,
-      products: [
-        {
-          id: 'p_1',
-          name: 'Pigmento Orgânico Castanho Médio',
-          category: 'Micropigmentação',
-          packagePrice: 189.0,
-          yieldUnits: 30,
-          unitLabel: 'aplicação'
-        },
-        {
-          id: 'p_2',
-          name: 'Anestésico Tópico Creme 30g',
-          category: 'Micropigmentação',
-          packagePrice: 95.0,
-          yieldUnits: 25,
-          unitLabel: 'aplicação'
-        },
-        {
-          id: 'p_3',
-          name: 'Lâmina Tebori / Agulha Dermógrafo',
-          category: 'Descartáveis & Biossegurança',
-          packagePrice: 75.0,
-          yieldUnits: 15,
-          unitLabel: 'unidade'
-        },
-        {
-          id: 'p_4',
-          name: 'Sérum Ácido Hialurônico 30ml',
-          category: 'Estética Facial',
-          packagePrice: 140.0,
-          yieldUnits: 20,
-          unitLabel: 'aplicação'
-        },
-        {
-          id: 'p_5',
-          name: 'Henna Profissional Castanho',
-          category: 'Sobrancelhas & Cílios',
-          packagePrice: 54.0,
-          yieldUnits: 25,
-          unitLabel: 'aplicação'
-        },
-        {
-          id: 'p_6',
-          name: 'Kit Descartáveis (Luva, Touca, Máscara, Batoque)',
-          category: 'Descartáveis & Biossegurança',
-          packagePrice: 60.0,
-          yieldUnits: 20,
-          unitLabel: 'kit'
-        }
-      ],
-      services: [
-        {
-          id: 's_1',
-          name: 'Micropigmentação Shadow / Fio a Fio',
-          items: [
-            { productId: 'p_1', qty: 1 },
-            { productId: 'p_2', qty: 1 },
-            { productId: 'p_3', qty: 1 },
-            { productId: 'p_6', qty: 1 }
-          ]
-        },
-        {
-          id: 's_2',
-          name: 'Design de Sobrancelhas com Henna',
-          items: [
-            { productId: 'p_5', qty: 1 },
-            { productId: 'p_6', qty: 1 }
-          ]
-        },
-        {
-          id: 's_3',
-          name: 'Revitalização Facial Hidratante',
-          items: [
-            { productId: 'p_4', qty: 1.5 },
-            { productId: 'p_6', qty: 1 }
-          ]
-        },
-        {
-          id: 's_4',
-          name: 'Retoque de Micropigmentação',
-          items: [
-            { productId: 'p_1', qty: 0.75 },
-            { productId: 'p_2', qty: 1 },
-            { productId: 'p_3', qty: 1 },
-            { productId: 'p_6', qty: 1 }
-          ]
-        }
-      ]
+      products: [],
+      services: []
     };
+
+    function parsePtNumber(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      if (!val) return 0;
+      const cleaned = String(val).replace(/R\$/gi, '').replace(/\s+/g, '').replace(/\./g, '').replace(',', '.');
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function normalizeProducts(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList.map((p, idx) => ({
+        id: String(p.id || p.ID || `p_${idx + 1}`).trim(),
+        name: String(p.name || p['Nome do Produto'] || p.nome || `Produto ${idx + 1}`).trim(),
+        category: String(p.category || p.Categoria || 'Geral').trim(),
+        packagePrice: parsePtNumber(p.packagePrice ?? p.custo ?? p['Custo'] ?? p.preco),
+        yieldUnits: Math.max(0.01, parsePtNumber(p.yieldUnits ?? p.rendimento ?? p['Rendimento'] ?? 1) || 1),
+        unitLabel: String(p.unitLabel || p.unidade || p['Unidade'] || 'dose').trim()
+      }));
+    }
+
+    function normalizeServices(rawList, rawRecipes) {
+      if (!Array.isArray(rawList)) return [];
+      const recipes = Array.isArray(rawRecipes) ? rawRecipes : [];
+
+      return rawList
+        .map((s, idx) => {
+          const id = String(s.id || s.ID || `S${String(idx + 1).padStart(2, '0')}`).trim();
+          const name = String(s.name || s['Nome do Serviço'] || s.nome || '').trim();
+          const tempoMin = parsePtNumber(s.tempoMin ?? s['Tempo Estimado (min)'] ?? 0);
+          const precoAtual = parsePtNumber(s.precoAtual ?? s['Preço Atual'] ?? 0);
+
+          const linkedFromRecipes = recipes
+            .filter((r) => String(r.servicoId || r['ID Serviço'] || r.serviceId || '').trim() === id)
+            .map((r) => ({
+              productId: String(r.produtoId || r['ID Produto'] || r.productId || '').trim(),
+              qty: parsePtNumber(r.quantidade ?? r['Quantidade Usada'] ?? r.qty ?? 0)
+            }))
+            .filter((x) => x.productId && x.qty > 0);
+
+          const items = Array.isArray(s.items) && s.items.length ? s.items : linkedFromRecipes;
+          return { id, name, tempoMin, precoAtual, items };
+        })
+        .filter((s) => s.name.length > 0);
+    }
 
     function loadAppState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.STATE);
-        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        if (!raw) return { ...DEFAULT_STATE };
         const parsed = JSON.parse(raw);
         return {
-          marginPercent: Number.isFinite(Number(parsed.marginPercent)) ? Number(parsed.marginPercent) : DEFAULT_STATE.marginPercent,
-          overheadCost: Number.isFinite(Number(parsed.overheadCost)) ? Number(parsed.overheadCost) : DEFAULT_STATE.overheadCost,
-          products: Array.isArray(parsed.products) ? parsed.products : DEFAULT_STATE.products,
-          services: Array.isArray(parsed.services) ? parsed.services : DEFAULT_STATE.services
+          products: normalizeProducts(parsed.products),
+          services: normalizeServices(parsed.services, parsed.receita)
         };
       } catch (_) {
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        return { ...DEFAULT_STATE };
       }
     }
 
@@ -1204,90 +553,34 @@
     let toastTimer = null;
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
-      } catch (err) {
-        console.error('Erro ao salvar estado localmente:', err);
-      }
+      localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
     }
 
-    function formatBRL(value) {
-      const num = Number(value) || 0;
-      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    function formatBRL(v) {
+      return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
-    function showToast(message, isError = false) {
+    function showToast(msg, isError = false) {
       const banner = document.getElementById('toastBanner');
       const card = document.getElementById('toastCard');
-      const text = document.getElementById('toastText');
-      if (!banner || !card || !text) return;
-
-      text.textContent = message;
+      document.getElementById('toastText').textContent = msg;
       card.className = isError
         ? 'rounded-2xl px-4 py-3 shadow-ink border border-red-300 bg-red-950 text-blush-50 text-sm font-medium flex items-center justify-between gap-3'
         : 'rounded-2xl px-4 py-3 shadow-ink border border-ink-900/15 bg-ink-900 text-blush-50 text-sm font-medium flex items-center justify-between gap-3';
-
       banner.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        hideToast();
-      }, 3600);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3600);
     }
 
     function hideToast() {
-      const banner = document.getElementById('toastBanner');
-      if (banner) banner.classList.add('hidden');
+      document.getElementById('toastBanner').classList.add('hidden');
     }
 
-    function applyLogoSourceToAllSlots(src) {
-      const watermarkImg = document.getElementById('watermarkLogoImg');
-      const splashImg = document.getElementById('splashLogoImg');
-      const headerImg = document.getElementById('headerLogoImg');
-      const headerFallback = document.getElementById('headerFallbackTitle');
-
-      if (watermarkImg) {
-        watermarkImg.src = src;
-        watermarkImg.classList.remove('hidden');
-      }
-
-      if (splashImg) {
-        splashImg.src = src;
-        splashImg.classList.remove('hidden');
-      }
-
-      if (headerImg) {
-        headerImg.src = src;
-        headerImg.classList.remove('hidden');
-      }
-      if (headerFallback) headerFallback.classList.add('hidden');
-    }
-
-    function initWatermark() {
-      const savedOpacity = localStorage.getItem(STORAGE_KEYS.WATERMARK_OPACITY);
-      const opacitySlider = document.getElementById('watermarkOpacityRange');
-      if (savedOpacity && opacitySlider) {
-        opacitySlider.value = savedOpacity;
-      }
-      updateWatermarkOpacity();
-    }
-
-    function updateWatermarkOpacity() {
-      const slider = document.getElementById('watermarkOpacityRange');
-      const val = slider ? Number(slider.value) : 8;
-      document.getElementById('watermarkBox').style.opacity = String(val / 100);
-      localStorage.setItem(STORAGE_KEYS.WATERMARK_OPACITY, String(val));
-    }
-
-    /**
-     * Controle da tela de abertura / animação suave de 3 segundos da logo original
-     */
     function startSplashSequence() {
       const splash = document.getElementById('splashScreen');
       splash.classList.remove('hidden', 'opacity-0');
       clearTimeout(splashTimer);
-      splashTimer = setTimeout(() => {
-        finishSplash(false);
-      }, 3000);
+      splashTimer = setTimeout(() => finishSplash(false), 3000);
     }
 
     function finishSplash(manual) {
@@ -1298,9 +591,7 @@
       setTimeout(() => {
         splash.classList.add('hidden');
         splash.classList.remove('opacity-0');
-        if (manual) {
-          showToast('Bem-vinda ao Studio Rafaela Lopes.');
-        }
+        if (manual) showToast('Bem-vinda ao Studio Rafaela Lopes.');
       }, 280);
     }
 
@@ -1309,620 +600,48 @@
       const splash = document.getElementById('splashScreen');
       const img = document.getElementById('splashLogoImg');
       splash.classList.remove('hidden', 'opacity-0');
-
       if (img) {
         img.classList.remove('splash-logo-entrance');
         void img.offsetWidth;
         img.classList.add('splash-logo-entrance');
       }
-
-      splashTimer = setTimeout(() => {
-        finishSplash(false);
-      }, 3000);
+      splashTimer = setTimeout(() => finishSplash(false), 3000);
     }
 
-    function openSplashPreview() {
-      replaySplashAnimation();
-    }
-
-    /**
-     * Navegação entre telas: home | price | registrations | sync
-     */
-    function navigateTo(screenName) {
-      const validScreens = ['home', 'price', 'registrations', 'sync'];
-      const target = validScreens.includes(screenName) ? screenName : 'home';
-
-      validScreens.forEach((name) => {
-        const el = document.getElementById(`screen-${name}`);
-        if (el) {
-          el.classList.toggle('hidden', name !== target);
-        }
-        const navBtn = document.getElementById(`nav-${name}`);
-        if (navBtn) {
-          if (name === target) {
-            navBtn.className = 'nav-item flex flex-col items-center justify-center py-2 rounded-2xl text-ink-900 bg-blush-200 font-semibold transition';
-          } else {
-            navBtn.className = 'nav-item flex flex-col items-center justify-center py-2 rounded-2xl text-ink-600 hover:text-ink-900 font-medium transition';
-          }
-        }
+    function navigateTo(screen) {
+      ['home', 'price', 'registrations', 'sync'].forEach((name) => {
+        document.getElementById(`screen-${name}`).classList.toggle('hidden', name !== screen);
+        const nav = document.getElementById(`nav-${name}`);
+        nav.className = name === screen
+          ? 'py-2 rounded-2xl text-xs font-semibold text-ink-900 bg-blush-200'
+          : 'py-2 rounded-2xl text-xs font-medium text-ink-600';
       });
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      if (target === 'home') renderHome();
-      if (target === 'price') renderPriceCalculator();
-      if (target === 'registrations') renderRegistrations();
-      if (target === 'sync') renderSyncScreen();
+      if (screen === 'home') renderHome();
+      if (screen === 'price') renderPriceComparison();
+      if (screen === 'registrations') renderRegistrations();
+      if (screen === 'sync') renderSyncScreen();
     }
 
-    /**
-     * Cálculos de custos e preço sugerido
-     */
-    function getProductUnitCost(product) {
-      const price = Number(product.packagePrice) || 0;
-      const yieldUnits = Number(product.yieldUnits) || 1;
-      return yieldUnits > 0 ? price / yieldUnits : 0;
-    }
-
-    function getServiceMaterialsCost(service) {
-      if (!service || !Array.isArray(service.items)) return 0;
-      return service.items.reduce((sum, item) => {
+    function getServiceMetrics(service) {
+      const baseCost = (service.items || []).reduce((sum, item) => {
         const prod = appState.products.find((p) => p.id === item.productId);
         if (!prod) return sum;
-        const unitCost = getProductUnitCost(prod);
-        const qty = Number(item.qty) || 0;
-        return sum + unitCost * qty;
+        const unit = prod.packagePrice / (prod.yieldUnits || 1);
+        return sum + unit * (Number(item.qty) || 0);
       }, 0);
+
+      const costWithTax = baseCost * TAX_MULTIPLIER;
+      const suggestedPrice = costWithTax / (1 - TARGET_MARGIN);
+      const currentPrice = Number(service.precoAtual) || 0;
+      const diff = currentPrice - suggestedPrice;
+      const realMarginPct = currentPrice > 0 ? ((currentPrice - costWithTax) / currentPrice) * 100 : 0;
+
+      return { baseCost, costWithTax, suggestedPrice, currentPrice, diff, realMarginPct };
     }
 
-    function calculateSuggestedPrice(materialsCost, overheadCost, marginPercent) {
-      const totalCost = (Number(materialsCost) || 0) + (Number(overheadCost) || 0);
-      const marginFactor = 1 + (Number(marginPercent) || 0) / 100;
-      const suggested = totalCost * marginFactor;
-      const profit = suggested - totalCost;
-      return { totalCost, suggested, profit };
-    }
-
-    /**
-     * Renderização da Tela Inicial
-     */
     function renderHome() {
       document.getElementById('homeServicesCount').textContent = String(appState.services.length);
       document.getElementById('homeProductsCount').textContent = String(appState.products.length);
 
-      const quickContainer = document.getElementById('homeQuickPrices');
-      quickContainer.innerHTML = appState.services
-        .slice(0, 4)
-        .map((srv) => {
-          const matCost = getServiceMaterialsCost(srv);
-          const { suggested } = calculateSuggestedPrice(matCost, appState.overheadCost, appState.marginPercent);
-          return `
-            <button
-              type="button"
-              onclick="selectServiceAndOpenPrice('${srv.id}')"
-              class="flex items-center justify-between p-3 rounded-2xl bg-blush-50/90 hover:bg-blush-100 border border-ink-900/10 text-left transition"
-            >
-              <div class="min-w-0 pr-2">
-                <span class="block text-xs font-semibold text-ink-900 truncate">${escapeHtml(srv.name)}</span>
-                <span class="block text-[11px] text-ink-500">Insumos: ${formatBRL(matCost)}</span>
-              </div>
-              <span class="text-sm font-bold text-ink-900 shrink-0">${formatBRL(suggested)}</span>
-            </button>
-          `;
-        })
-        .join('');
-    }
-
-    function selectServiceAndOpenPrice(serviceId) {
-      navigateTo('price');
-      const select = document.getElementById('priceServiceSelect');
-      if (select) {
-        select.value = serviceId;
-        renderPriceCalculator();
-      }
-    }
-
-    /**
-     * Renderização da Tela Preço
-     */
-    function renderPriceCalculator() {
-      const select = document.getElementById('priceServiceSelect');
-      const currentVal = select.value;
-
-      select.innerHTML = appState.services
-        .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
-        .join('');
-
-      if (currentVal && appState.services.some((s) => s.id === currentVal)) {
-        select.value = currentVal;
-      } else if (appState.services.length > 0) {
-        select.value = appState.services[0].id;
-      }
-
-      const marginSlider = document.getElementById('marginSlider');
-      const marginLabel = document.getElementById('marginValueLabel');
-      const overheadInput = document.getElementById('overheadInput');
-
-      marginSlider.value = String(appState.marginPercent);
-      marginLabel.textContent = `${appState.marginPercent}%`;
-      overheadInput.value = String(appState.overheadCost);
-
-      const selectedService = appState.services.find((s) => s.id === select.value) || appState.services[0];
-      const materialsCost = getServiceMaterialsCost(selectedService);
-      const overheadCost = Number(overheadInput.value) || 0;
-      const marginPercent = Number(marginSlider.value) || 0;
-
-      appState.overheadCost = overheadCost;
-      appState.marginPercent = marginPercent;
-      saveState();
-
-      const { totalCost, suggested, profit } = calculateSuggestedPrice(materialsCost, overheadCost, marginPercent);
-
-      document.getElementById('suggestedPriceDisplay').textContent = formatBRL(suggested);
-      document.getElementById('priceProfitBadge').textContent = `Lucro estimado: ${formatBRL(profit)}`;
-      document.getElementById('priceBreakdownSummary').textContent =
-        `${selectedService ? selectedService.name : 'Serviço'} · Custo total ${formatBRL(totalCost)} + margem de ${marginPercent}%.`;
-
-      document.getElementById('detailProductsCost').textContent = formatBRL(materialsCost);
-      document.getElementById('detailOverheadCost').textContent = formatBRL(overheadCost);
-      document.getElementById('detailTotalCost').textContent = formatBRL(totalCost);
-
-      const listEl = document.getElementById('priceLinkedItemsList');
-      if (!selectedService || !selectedService.items || selectedService.items.length === 0) {
-        listEl.innerHTML = `
-          <div class="rounded-2xl bg-blush-50 border border-dashed border-ink-900/20 p-4 text-xs text-ink-600">
-            Nenhum produto vinculado a este serviço ainda. Vá em <strong>Cadastros → Vincular Produtos ao Serviço</strong> para adicionar.
-          </div>
-        `;
-      } else {
-        listEl.innerHTML = selectedService.items
-          .map((item) => {
-            const prod = appState.products.find((p) => p.id === item.productId);
-            if (!prod) return '';
-            const lineCost = getProductUnitCost(prod) * (Number(item.qty) || 0);
-            return `
-              <div class="flex items-center justify-between rounded-2xl bg-blush-50 border border-ink-900/10 px-4 py-2.5 text-xs sm:text-sm">
-                <div>
-                  <span class="font-semibold text-ink-900">${escapeHtml(prod.name)}</span>
-                  <span class="block text-[11px] text-ink-600">${item.qty} ${escapeHtml(prod.unitLabel || 'un.')}</span>
-                </div>
-                <span class="font-bold text-ink-900">${formatBRL(lineCost)}</span>
-              </div>
-            `;
-          })
-          .join('');
-      }
-    }
-
-    function syncMarginFromSlider() {
-      const slider = document.getElementById('marginSlider');
-      appState.marginPercent = Number(slider.value) || 0;
-      document.getElementById('marginValueLabel').textContent = `${appState.marginPercent}%`;
-      renderPriceCalculator();
-    }
-
-    /**
-     * Renderização e ações da Tela Cadastros
-     */
-    function renderRegistrations() {
-      updateLiveUnitCostPreview();
-      renderRegisteredProductsList();
-      renderServiceLinking();
-    }
-
-    function openRegistrationSubscreen(sub) {
-      navigateTo('registrations');
-      const isProduct = sub === 'product';
-
-      document.getElementById('subscreen-product').classList.toggle('hidden', !isProduct);
-      document.getElementById('subscreen-link').classList.toggle('hidden', isProduct);
-
-      const btnProd = document.getElementById('tabBtnProduct');
-      const btnLink = document.getElementById('tabBtnLink');
-
-      if (isProduct) {
-        btnProd.className = 'rounded-2xl p-4 text-left border transition active:scale-[0.99] bg-ink-900 text-blush-50 border-ink-900 shadow-sm';
-        btnLink.className = 'rounded-2xl p-4 text-left border transition active:scale-[0.99] bg-blush-50 hover:bg-blush-100 text-ink-900 border-ink-900/15';
-      } else {
-        btnLink.className = 'rounded-2xl p-4 text-left border transition active:scale-[0.99] bg-ink-900 text-blush-50 border-ink-900 shadow-sm';
-        btnProd.className = 'rounded-2xl p-4 text-left border transition active:scale-[0.99] bg-blush-50 hover:bg-blush-100 text-ink-900 border-ink-900/15';
-        renderServiceLinking();
-      }
-    }
-
-    function updateLiveUnitCostPreview() {
-      const price = Number(document.getElementById('prodPrice').value) || 0;
-      const yieldUnits = Number(document.getElementById('prodYield').value) || 0;
-      const unitCost = yieldUnits > 0 ? price / yieldUnits : 0;
-      document.getElementById('liveUnitCostPreview').textContent = formatBRL(unitCost);
-    }
-
-    function handleSaveProduct(event) {
-      event.preventDefault();
-      const name = document.getElementById('prodName').value.trim();
-      const category = document.getElementById('prodCategory').value;
-      const packagePrice = Number(document.getElementById('prodPrice').value);
-      const yieldUnits = Number(document.getElementById('prodYield').value);
-      const unitLabel = document.getElementById('prodUnitLabel').value.trim() || 'aplicação';
-
-      if (!name || !(packagePrice > 0) || !(yieldUnits > 0)) {
-        showToast('Preencha nome, valor da embalagem e rendimento válidos.', true);
-        return;
-      }
-
-      const newProduct = {
-        id: 'p_' + Date.now(),
-        name,
-        category,
-        packagePrice,
-        yieldUnits,
-        unitLabel
-      };
-
-      appState.products.unshift(newProduct);
-      saveState();
-      document.getElementById('productForm').reset();
-      document.getElementById('prodUnitLabel').value = 'aplicação';
-      updateLiveUnitCostPreview();
-      renderRegisteredProductsList();
-      renderServiceLinking();
-      renderHome();
-      showToast(`Produto "${name}" salvo com sucesso.`);
-    }
-
-    function deleteProduct(productId) {
-      appState.products = appState.products.filter((p) => p.id !== productId);
-      appState.services.forEach((srv) => {
-        srv.items = srv.items.filter((item) => item.productId !== productId);
-      });
-      saveState();
-      renderRegisteredProductsList();
-      renderServiceLinking();
-      renderHome();
-      showToast('Produto removido.');
-    }
-
-    function renderRegisteredProductsList() {
-      const listEl = document.getElementById('registeredProductsList');
-      if (!appState.products.length) {
-        listEl.innerHTML = `<p class="text-xs text-ink-600">Nenhum produto cadastrado ainda.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = appState.products
-        .map((prod) => {
-          const unitCost = getProductUnitCost(prod);
-          return `
-            <div class="flex items-center justify-between gap-3 rounded-2xl bg-blush-50 border border-ink-900/10 px-4 py-3">
-              <div class="min-w-0">
-                <div class="text-sm font-semibold text-ink-900 truncate">${escapeHtml(prod.name)}</div>
-                <div class="text-[11px] text-ink-600">
-                  ${escapeHtml(prod.category)} · Embalagem ${formatBRL(prod.packagePrice)} (${prod.yieldUnits} ${escapeHtml(prod.unitLabel)})
-                </div>
-              </div>
-              <div class="flex items-center gap-3 shrink-0">
-                <span class="text-xs font-bold text-ink-900 bg-white px-2.5 py-1 rounded-xl border border-ink-900/10">
-                  ${formatBRL(unitCost)} / ${escapeHtml(prod.unitLabel)}
-                </span>
-                <button
-                  type="button"
-                  onclick="deleteProduct('${prod.id}')"
-                  class="text-xs font-semibold text-ink-500 hover:text-red-700 px-2 py-1"
-                  title="Excluir produto"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    function handleAddService() {
-      const input = document.getElementById('newServiceNameInput');
-      const name = input.value.trim();
-      if (!name) {
-        showToast('Digite o nome do novo serviço.', true);
-        return;
-      }
-
-      const created = {
-        id: 's_' + Date.now(),
-        name,
-        items: []
-      };
-
-      appState.services.push(created);
-      saveState();
-      input.value = '';
-      renderServiceLinking();
-      document.getElementById('linkServiceSelect').value = created.id;
-      renderServiceLinking();
-      renderHome();
-      showToast(`Serviço "${name}" criado.`);
-    }
-
-    function renderServiceLinking() {
-      const srvSelect = document.getElementById('linkServiceSelect');
-      const prodSelect = document.getElementById('linkProductSelect');
-      const prevSrv = srvSelect.value;
-
-      srvSelect.innerHTML = appState.services
-        .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
-        .join('');
-
-      if (prevSrv && appState.services.some((s) => s.id === prevSrv)) {
-        srvSelect.value = prevSrv;
-      } else if (appState.services.length > 0) {
-        srvSelect.value = appState.services[0].id;
-      }
-
-      prodSelect.innerHTML = appState.products
-        .map((p) => `<option value="${p.id}">${escapeHtml(p.name)} (${formatBRL(getProductUnitCost(p))}/${escapeHtml(p.unitLabel)})</option>`)
-        .join('');
-
-      const activeService = appState.services.find((s) => s.id === srvSelect.value);
-      const listEl = document.getElementById('linkedProductsForServiceList');
-
-      if (!activeService || !activeService.items.length) {
-        listEl.innerHTML = `
-          <div class="rounded-2xl bg-blush-50 border border-dashed border-ink-900/20 p-3.5 text-xs text-ink-600">
-            Nenhum produto vinculado a este serviço ainda. Selecione um produto e clique em <strong>Vincular</strong>.
-          </div>
-        `;
-      } else {
-        listEl.innerHTML = activeService.items
-          .map((item, idx) => {
-            const prod = appState.products.find((p) => p.id === item.productId);
-            if (!prod) return '';
-            const subtotal = getProductUnitCost(prod) * (Number(item.qty) || 0);
-            return `
-              <div class="flex items-center justify-between gap-2 rounded-2xl bg-blush-50 border border-ink-900/10 px-4 py-2.5 text-xs sm:text-sm">
-                <div>
-                  <span class="font-semibold text-ink-900">${escapeHtml(prod.name)}</span>
-                  <span class="block text-[11px] text-ink-600">Quantidade: ${item.qty} ${escapeHtml(prod.unitLabel)}</span>
-                </div>
-                <div class="flex items-center gap-3">
-                  <span class="font-bold text-ink-900">${formatBRL(subtotal)}</span>
-                  <button
-                    type="button"
-                    onclick="removeLinkedItem(${idx})"
-                    class="text-xs font-semibold text-ink-500 hover:text-red-700 px-2 py-1"
-                  >
-                    Remover
-                  </button>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-      }
-
-      const matCost = getServiceMaterialsCost(activeService);
-      const { suggested } = calculateSuggestedPrice(matCost, appState.overheadCost, appState.marginPercent);
-      document.getElementById('linkLiveMaterialCost').textContent = formatBRL(matCost);
-      document.getElementById('linkLiveSuggestedPrice').textContent = formatBRL(suggested);
-    }
-
-    function handleAttachProductToService() {
-      const srvId = document.getElementById('linkServiceSelect').value;
-      const prodId = document.getElementById('linkProductSelect').value;
-      const qty = Number(document.getElementById('linkQtyInput').value);
-
-      if (!srvId || !prodId || !(qty > 0)) {
-        showToast('Selecione um serviço, um produto e uma quantidade válida.', true);
-        return;
-      }
-
-      const srv = appState.services.find((s) => s.id === srvId);
-      if (!srv) return;
-
-      const existing = srv.items.find((i) => i.productId === prodId);
-      if (existing) {
-        existing.qty = Number(existing.qty) + qty;
-      } else {
-        srv.items.push({ productId: prodId, qty });
-      }
-
-      saveState();
-      renderServiceLinking();
-      renderHome();
-      showToast('Produto vinculado ao serviço.');
-    }
-
-    function removeLinkedItem(index) {
-      const srvId = document.getElementById('linkServiceSelect').value;
-      const srv = appState.services.find((s) => s.id === srvId);
-      if (!srv || !srv.items[index]) return;
-      srv.items.splice(index, 1);
-      saveState();
-      renderServiceLinking();
-      renderHome();
-      showToast('Vínculo removido.');
-    }
-
-    /**
-     * Sincronização com Google Apps Script e PIN local
-     */
-    function renderSyncScreen() {
-      document.getElementById('scriptUrlInput').value = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
-      document.getElementById('accessPinInput').value = localStorage.getItem(STORAGE_KEYS.PIN) || '';
-      document.getElementById('expectedPinTestInput').value = localStorage.getItem(STORAGE_KEYS.TEST_PIN) || '';
-
-      const lastSync = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
-      document.getElementById('lastSyncTime').textContent = lastSync ? `Última sync: ${lastSync}` : 'Última sync: nunca';
-
-      refreshHeaderBadge();
-    }
-
-    function refreshHeaderBadge() {
-      const url = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
-      const pin = localStorage.getItem(STORAGE_KEYS.PIN) || '';
-      const dot = document.getElementById('headerSyncDot');
-      const label = document.getElementById('headerSyncLabel');
-      const statusTitle = document.getElementById('syncStatusTitle');
-      const statusDetail = document.getElementById('syncStatusDetail');
-
-      if (url && pin) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-600';
-        label.textContent = 'Pronto p/ Sync';
-        if (statusTitle) statusTitle.textContent = 'URL do Apps Script e PIN configurados localmente';
-        if (statusDetail) statusDetail.textContent = 'Pronto para buscar e enviar atualizações para a planilha Google.';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        label.textContent = 'Local / Demo';
-        if (statusTitle) statusTitle.textContent = 'Modo local de demonstração ativo';
-        if (statusDetail) statusDetail.textContent = 'Salve a URL do Web App (/exec) e o PIN para conectar à planilha Google.';
-      }
-    }
-
-    function togglePinVisibility() {
-      const input = document.getElementById('accessPinInput');
-      input.type = input.type === 'password' ? 'text' : 'password';
-    }
-
-    function handleClearLocalCredentials() {
-      localStorage.removeItem(STORAGE_KEYS.SCRIPT_URL);
-      localStorage.removeItem(STORAGE_KEYS.PIN);
-      localStorage.removeItem(STORAGE_KEYS.TEST_PIN);
-      renderSyncScreen();
-      showToast('URL e PIN removidos do armazenamento local.');
-    }
-
-    async function handleSaveAndSync(event) {
-      event.preventDefault();
-      const url = document.getElementById('scriptUrlInput').value.trim();
-      const pin = document.getElementById('accessPinInput').value.trim();
-      const localTestPin = document.getElementById('expectedPinTestInput').value.trim();
-
-      if (url) localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
-      else localStorage.removeItem(STORAGE_KEYS.SCRIPT_URL);
-
-      if (pin) localStorage.setItem(STORAGE_KEYS.PIN, pin);
-      else localStorage.removeItem(STORAGE_KEYS.PIN);
-
-      if (localTestPin) localStorage.setItem(STORAGE_KEYS.TEST_PIN, localTestPin);
-      else localStorage.removeItem(STORAGE_KEYS.TEST_PIN);
-
-      refreshHeaderBadge();
-
-      if (!pin) {
-        showToast('Digite o PIN de acesso para sincronizar.', true);
-        return;
-      }
-
-      // Se não houver URL do Google Apps Script, executa validação local de teste
-      if (!url) {
-        if (localTestPin && pin !== localTestPin) {
-          showToast('PIN incorreto para o PIN de teste local.', true);
-          return;
-        }
-        const stamp = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, stamp);
-        renderSyncScreen();
-        showToast('PIN validado em modo local. Adicione a URL /exec para ler da planilha.');
-        return;
-      }
-
-      const btn = document.getElementById('btnSyncNow');
-      btn.disabled = true;
-      btn.textContent = 'Sincronizando...';
-
-      try {
-        const endpoint = new URL(url);
-        endpoint.searchParams.set('action', 'getData');
-        endpoint.searchParams.set('pin', pin);
-
-        const response = await fetch(endpoint.toString(), { method: 'GET' });
-        const data = await response.json();
-
-        if (!response.ok || data.ok === false || data.authorized === false) {
-          throw new Error(data.error || data.message || 'Falha na autenticação ou resposta do Apps Script.');
-        }
-
-        if (Array.isArray(data.products)) {
-          appState.products = data.products;
-        }
-        if (Array.isArray(data.services)) {
-          appState.services = data.services;
-        }
-        if (Number.isFinite(Number(data.marginPercent))) {
-          appState.marginPercent = Number(data.marginPercent);
-        }
-        if (Number.isFinite(Number(data.overheadCost))) {
-          appState.overheadCost = Number(data.overheadCost);
-        }
-
-        saveState();
-        const stamp = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, stamp);
-        renderSyncScreen();
-        renderHome();
-        showToast('Dados sincronizados com a planilha Google.');
-      } catch (err) {
-        console.error('Erro na sincronização GET:', err);
-        showToast(`Erro ao sincronizar: ${err.message}`, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Salvar e Sincronizar Agora';
-      }
-    }
-
-    async function handlePushLocalChanges() {
-      const url = document.getElementById('scriptUrlInput').value.trim() || localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
-      const pin = document.getElementById('accessPinInput').value.trim() || localStorage.getItem(STORAGE_KEYS.PIN) || '';
-
-      if (!url || !pin) {
-        showToast('Informe a URL do Google Apps Script e o PIN para enviar dados.', true);
-        return;
-      }
-
-      localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
-      localStorage.setItem(STORAGE_KEYS.PIN, pin);
-
-      try {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'saveData',
-            pin,
-            payload: appState
-          })
-        });
-
-        const data = await response.json();
-        if (!response.ok || data.ok === false || data.authorized === false) {
-          throw new Error(data.error || data.message || 'Falha ao gravar na planilha.');
-        }
-
-        const stamp = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, stamp);
-        renderSyncScreen();
-        showToast('Alterações enviadas para a planilha Google.');
-      } catch (err) {
-        console.error('Erro no envio POST:', err);
-        showToast(`Não foi possível enviar: ${err.message}`, true);
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    // Inicialização ao carregar o documento
-    document.addEventListener('DOMContentLoaded', () => {
-      initWatermark();
-      refreshHeaderBadge();
-      renderHome();
-      startSplashSequence();
-    });
-  </script>
-</body>
-</html>
+      const box = document.getElementById('homeQuickPrices');
+      if (!appState.services.length) {
