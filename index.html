@@ -203,7 +203,7 @@
   <!-- 2. APLICAÇÃO PRINCIPAL -->
   <div id="mainApp" class="app-canvas flex flex-col justify-between pb-24 sm:pb-8">
     <header class="sticky top-0 z-20 backdrop-blur-md bg-blush-200/85 border-b border-ink-900/10">
-      <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
         <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 min-w-0 text-left">
           <img
             id="headerLogoImg"
@@ -230,7 +230,7 @@
       </div>
     </header>
 
-    <main class="relative z-10 flex-1 w-full max-w-4xl mx-auto px-4 pt-5 pb-6">
+    <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 pt-5 pb-6">
       <!-- INÍCIO -->
       <section id="screen-home" class="screen-enter space-y-5">
         <div class="rounded-3xl bg-white/75 border border-ink-900/10 p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -259,7 +259,7 @@
           <button type="button" onclick="navigateTo('price')" class="w-full text-left rounded-3xl bg-ink-900 hover:bg-ink-800 text-blush-50 p-5 sm:p-6 shadow-ink transition flex items-center justify-between gap-4">
             <div>
               <h3 class="text-lg font-bold text-white">Preço</h3>
-              <p class="text-xs sm:text-sm text-blush-200/85 mt-1">Comparar Preço Atual vs Preço Sugerido e margem real de cada serviço.</p>
+              <p class="text-xs sm:text-sm text-blush-200/85 mt-1">Análise separada de Preço Atual, Preço Sugerido e Diferença.</p>
             </div>
             <span class="text-xl">→</span>
           </button>
@@ -290,7 +290,7 @@
         </div>
       </section>
 
-      <!-- PREÇO (COMPARATIVO SEM SELETOR DE MARGEM) -->
+      <!-- PREÇO (ANÁLISE SEPARADA: ATUAL | SUGERIDO | DIFERENÇA) -->
       <section id="screen-price" class="screen-enter hidden space-y-5">
         <div class="flex items-center justify-between gap-2">
           <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15">
@@ -301,7 +301,7 @@
           </span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div class="rounded-2xl bg-white/85 border border-ink-900/10 p-4">
             <span class="text-[11px] uppercase tracking-wider text-ink-600 block">Serviços analisados</span>
             <strong id="kpiTotalServices" class="text-2xl font-bold text-ink-900">0</strong>
@@ -310,37 +310,57 @@
             <span class="text-[11px] uppercase tracking-wider text-ink-600 block">Abaixo do sugerido</span>
             <strong id="kpiBelowSuggested" class="text-2xl font-bold text-red-700">0</strong>
           </div>
+          <div class="rounded-2xl bg-white/85 border border-ink-900/10 p-4">
+            <span class="text-[11px] uppercase tracking-wider text-ink-600 block">Sem custo vinculado</span>
+            <strong id="kpiNoCost" class="text-2xl font-bold text-ink-700">0</strong>
+          </div>
           <div class="rounded-2xl bg-ink-900 text-blush-50 p-4">
             <span class="text-[11px] uppercase tracking-wider text-blush-200 block">Margem real média</span>
-            <strong id="kpiAvgMargin" class="text-2xl font-bold text-white">0,0%</strong>
+            <strong id="kpiAvgMargin" class="text-2xl font-bold text-white">—</strong>
           </div>
         </div>
 
         <div class="rounded-3xl bg-white/85 border border-ink-900/12 p-4 sm:p-5 shadow-card space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg font-bold text-ink-900">Comparativo: Preço Atual vs Preço Sugerido</h2>
-              <p class="text-xs text-ink-600">Custo c/ 6% impostos = Custos × 1,06 · Preço Sugerido (35%) = Custo c/ impostos ÷ 0,65.</p>
+              <h2 class="text-lg font-bold text-ink-900">Análise Separada de Preços</h2>
+              <p class="text-xs text-ink-600">
+                Custo c/ 6% = Custos × 1,06 · Sugerido (35%) = Custo c/ 6% ÷ 0,65 · Diferença = Atual − Sugerido.
+              </p>
             </div>
-            <input
-              id="priceSearchInput"
-              type="text"
-              oninput="renderPriceComparison()"
-              placeholder="Buscar ID ou serviço..."
-              class="rounded-xl bg-blush-50 border border-ink-900/15 px-3.5 py-2 text-xs sm:text-sm text-ink-900 w-full sm:w-60"
-            />
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="priceFilterSelect" onchange="renderPriceComparison()" class="rounded-xl bg-blush-50 border border-ink-900/15 px-3 py-2 text-xs sm:text-sm text-ink-900">
+                <option value="all">Todos os serviços</option>
+                <option value="below">Abaixo do sugerido</option>
+                <option value="healthy">Na meta ou acima</option>
+                <option value="nocost">Sem custo vinculado</option>
+              </select>
+              <input
+                id="priceSearchInput"
+                type="text"
+                oninput="renderPriceComparison()"
+                placeholder="Buscar ID ou serviço..."
+                class="rounded-xl bg-blush-50 border border-ink-900/15 px-3.5 py-2 text-xs sm:text-sm text-ink-900 w-full sm:w-56"
+              />
+            </div>
           </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[780px]">
               <thead>
-                <tr class="border-b border-ink-900/15 text-[11px] uppercase tracking-wider text-ink-600">
-                  <th class="py-2.5 pr-3">Serviço</th>
-                  <th class="py-2.5 px-2 text-right">Custo c/ 6%</th>
-                  <th class="py-2.5 px-2 text-right">Preço Atual</th>
-                  <th class="py-2.5 px-2 text-right">Sugerido (35%)</th>
-                  <th class="py-2.5 px-2 text-right">Diferença</th>
-                  <th class="py-2.5 pl-2 text-right">Margem Real</th>
+                <tr class="border-b-2 border-ink-900/20 text-[11px] uppercase tracking-wider">
+                  <th rowspan="2" class="py-2.5 pr-4 align-bottom text-ink-700 border-r border-ink-900/15">Serviço</th>
+                  <th colspan="2" class="py-2 px-3 text-center bg-blush-100/90 text-ink-900 border-r border-ink-900/15">Análise Preço Atual</th>
+                  <th colspan="2" class="py-2 px-3 text-center bg-ink-900 text-blush-50 border-r border-ink-900/15">Análise Preço Sugerido (35%)</th>
+                  <th colspan="2" class="py-2 px-3 text-center bg-blush-200/90 text-ink-900">Comparação Final</th>
+                </tr>
+                <tr class="border-b border-ink-900/15 text-[10px] uppercase tracking-wider text-ink-600">
+                  <th class="py-2 px-2.5 text-right bg-blush-50/70">Preço Atual</th>
+                  <th class="py-2 px-2.5 text-right bg-blush-50/70 border-r border-ink-900/15">Margem Real</th>
+                  <th class="py-2 px-2.5 text-right bg-ink-800/10">Custo c/ 6%</th>
+                  <th class="py-2 px-2.5 text-right bg-ink-800/10 border-r border-ink-900/15">Sugerido</th>
+                  <th class="py-2 px-2.5 text-right bg-blush-100/50">Diferença</th>
+                  <th class="py-2 pl-2.5 text-center bg-blush-100/50">Status</th>
                 </tr>
               </thead>
               <tbody id="priceComparisonBody" class="divide-y divide-ink-900/10"></tbody>
@@ -431,7 +451,7 @@
     </main>
 
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-md border-t border-ink-900/12">
-      <div class="max-w-4xl mx-auto grid grid-cols-4 px-2 py-1.5">
+      <div class="max-w-5xl mx-auto grid grid-cols-4 px-2 py-1.5">
         <button type="button" id="nav-home" onclick="navigateTo('home')" class="py-2 rounded-2xl text-xs font-semibold text-ink-900 bg-blush-200">Início</button>
         <button type="button" id="nav-price" onclick="navigateTo('price')" class="py-2 rounded-2xl text-xs font-medium text-ink-600">Preço</button>
         <button type="button" id="nav-registrations" onclick="navigateTo('registrations')" class="py-2 rounded-2xl text-xs font-medium text-ink-600">Cadastros</button>
@@ -583,13 +603,14 @@
         return sum + unit * (Number(item.qty) || 0);
       }, 0);
 
+      const hasCost = baseCost > 0;
       const costWithTax = baseCost * TAX_MULTIPLIER;
       const suggestedPrice = costWithTax / (1 - TARGET_MARGIN);
       const currentPrice = Number(service.precoAtual) || 0;
       const diff = currentPrice - suggestedPrice;
-      const realMarginPct = currentPrice > 0 ? ((currentPrice - costWithTax) / currentPrice) * 100 : 0;
+      const realMarginPct = hasCost && currentPrice > 0 ? ((currentPrice - costWithTax) / currentPrice) * 100 : null;
 
-      return { baseCost, costWithTax, suggestedPrice, currentPrice, diff, realMarginPct };
+      return { baseCost, hasCost, costWithTax, suggestedPrice, currentPrice, diff, realMarginPct };
     }
 
     function renderHome() {
@@ -610,7 +631,7 @@
               <span class="block text-xs font-semibold text-ink-900 truncate">${escapeHtml(srv.id)} · ${escapeHtml(srv.name)}</span>
               <span class="block text-[11px] text-ink-500">Atual: ${formatBRL(m.currentPrice)}</span>
             </div>
-            <span class="text-xs font-bold text-ink-900 shrink-0">Sug: ${formatBRL(m.suggestedPrice)}</span>
+            <span class="text-xs font-bold text-ink-900 shrink-0">${m.hasCost ? `Sug: ${formatBRL(m.suggestedPrice)}` : 'Sem custo'}</span>
           </div>
         `;
       }).join('');
@@ -618,44 +639,71 @@
 
     function renderPriceComparison() {
       const term = (document.getElementById('priceSearchInput').value || '').toLowerCase().trim();
-      const filtered = appState.services.filter((s) =>
-        `${s.id} ${s.name}`.toLowerCase().includes(term)
-      );
+      const filter = document.getElementById('priceFilterSelect').value;
 
-      let belowCount = 0;
+      const enriched = appState.services.map((srv) => ({ srv, m: getServiceMetrics(srv) }));
+      const noCostTotal = enriched.filter(({ m }) => !m.hasCost).length;
+      const belowTotal = enriched.filter(({ m }) => m.hasCost && m.currentPrice < m.suggestedPrice).length;
+
+      const filtered = enriched.filter(({ srv, m }) => {
+        const matchesTerm = `${srv.id} ${srv.name}`.toLowerCase().includes(term);
+        if (!matchesTerm) return false;
+        if (filter === 'below') return m.hasCost && m.currentPrice < m.suggestedPrice;
+        if (filter === 'healthy') return m.hasCost && m.currentPrice >= m.suggestedPrice;
+        if (filter === 'nocost') return !m.hasCost;
+        return true;
+      });
+
       let marginSum = 0;
+      let marginCount = 0;
 
       const body = document.getElementById('priceComparisonBody');
       if (!filtered.length) {
-        body.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-ink-600">Nenhum serviço encontrado. Sincronize com o PIN na aba Sincronizar.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-ink-600">Nenhum serviço encontrado para este filtro.</td></tr>`;
       } else {
-        body.innerHTML = filtered.map((srv) => {
-          const m = getServiceMetrics(srv);
-          if (m.currentPrice < m.suggestedPrice) belowCount += 1;
-          marginSum += m.realMarginPct;
+        body.innerHTML = filtered.map(({ srv, m }) => {
+          if (m.realMarginPct !== null) {
+            marginSum += m.realMarginPct;
+            marginCount += 1;
+          }
 
-          const diffClass = m.diff < 0 ? 'text-red-700 font-semibold' : 'text-emerald-700 font-semibold';
-          const diffPrefix = m.diff > 0 ? '+' : '';
+          let diffText = '—';
+          let diffClass = 'text-ink-500';
+          let statusBadge = `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ink-900/10 text-ink-700">Sem custo</span>`;
+
+          if (m.hasCost) {
+            const prefix = m.diff > 0 ? '+' : '';
+            diffText = `${prefix}${formatBRL(m.diff)}`;
+            if (m.currentPrice < m.suggestedPrice) {
+              diffClass = 'text-red-700 font-semibold';
+              statusBadge = `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-800">Abaixo</span>`;
+            } else {
+              diffClass = 'text-emerald-700 font-semibold';
+              statusBadge = `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">Na meta</span>`;
+            }
+          }
 
           return `
-            <tr>
-              <td class="py-3 pr-3">
+            <tr class="hover:bg-white/60 transition">
+              <td class="py-3 pr-4 border-r border-ink-900/10">
                 <span class="text-[11px] font-bold text-ink-500 mr-1">${escapeHtml(srv.id)}</span>
                 <span class="font-semibold text-ink-900">${escapeHtml(srv.name)}</span>
               </td>
-              <td class="py-3 px-2 text-right">${formatBRL(m.costWithTax)}</td>
-              <td class="py-3 px-2 text-right font-semibold">${formatBRL(m.currentPrice)}</td>
-              <td class="py-3 px-2 text-right font-bold">${formatBRL(m.suggestedPrice)}</td>
-              <td class="py-3 px-2 text-right ${diffClass}">${diffPrefix}${formatBRL(m.diff)}</td>
-              <td class="py-3 pl-2 text-right font-semibold">${m.realMarginPct.toFixed(1)}%</td>
+              <td class="py-3 px-2.5 text-right font-semibold bg-blush-50/50">${formatBRL(m.currentPrice)}</td>
+              <td class="py-3 px-2.5 text-right font-semibold bg-blush-50/50 border-r border-ink-900/10">${m.realMarginPct !== null ? `${m.realMarginPct.toFixed(1)}%` : '—'}</td>
+              <td class="py-3 px-2.5 text-right bg-ink-900/[0.03]">${formatBRL(m.costWithTax)}</td>
+              <td class="py-3 px-2.5 text-right font-bold bg-ink-900/[0.03] border-r border-ink-900/10">${m.hasCost ? formatBRL(m.suggestedPrice) : '—'}</td>
+              <td class="py-3 px-2.5 text-right bg-blush-100/40 ${diffClass}">${diffText}</td>
+              <td class="py-3 pl-2.5 text-center bg-blush-100/40">${statusBadge}</td>
             </tr>
           `;
         }).join('');
       }
 
       document.getElementById('kpiTotalServices').textContent = String(filtered.length);
-      document.getElementById('kpiBelowSuggested').textContent = String(belowCount);
-      document.getElementById('kpiAvgMargin').textContent = `${(filtered.length ? marginSum / filtered.length : 0).toFixed(1)}%`;
+      document.getElementById('kpiBelowSuggested').textContent = String(belowTotal);
+      document.getElementById('kpiNoCost').textContent = String(noCostTotal);
+      document.getElementById('kpiAvgMargin').textContent = marginCount ? `${(marginSum / marginCount).toFixed(1)}%` : '—';
     }
 
     function openRegistrationSubscreen(sub) {
