@@ -84,16 +84,31 @@
       pointer-events: none;
       z-index: 0;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
-      padding: 1.5rem;
+      padding: 1rem 1.5rem 4.25rem;
       overflow: hidden;
     }
 
     .logo-watermark-inner {
-      width: min(92vw, 560px);
-      opacity: 0.08;
+      width: min(88vw, 440px);
+      height: min(84vh, 660px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0.13;
       transition: opacity 0.35s ease;
+    }
+
+    .watermark-photo {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      object-position: bottom center;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
     .logo-original-img {
@@ -103,17 +118,6 @@
       display: block;
       user-select: none;
       -webkit-user-drag: none;
-    }
-
-    .splash-logo-entrance {
-      opacity: 0;
-      transform: translateY(14px) scale(0.94);
-      animation: smoothLogoEntrance 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
-    }
-
-    @keyframes smoothLogoEntrance {
-      0% { opacity: 0; transform: translateY(14px) scale(0.94); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .screen-enter {
@@ -136,6 +140,21 @@
       './logo.png'
     ];
 
+    const WATERMARK_CANDIDATES = [
+      './Rafaela%20Lopes.png',
+      'Rafaela%20Lopes.png',
+      './Rafaela Lopes.png',
+      './Rafaela%20Lopes.jpg',
+      './Logo%20Rafaela%20Lopes-preto_3.png'
+    ];
+
+    const SPLASH_VIDEO_CANDIDATES = [
+      './Abertura%20app%20Studio.mp4',
+      'Abertura%20app%20Studio.mp4',
+      './Abertura app Studio.mp4',
+      './video_1.mp4'
+    ];
+
     function handleLogoFallback(imgEl, slot) {
       if (!imgEl) return;
       const attempt = Number(imgEl.dataset.attempt || 0) + 1;
@@ -145,14 +164,35 @@
         return;
       }
       imgEl.classList.add('hidden');
-      if (slot === 'splash') {
-        const el = document.getElementById('splashFallbackBanner');
-        if (el) el.classList.remove('hidden');
-      }
       if (slot === 'header') {
         const el = document.getElementById('headerFallbackTitle');
         if (el) el.classList.remove('hidden');
       }
+    }
+
+    function handleWatermarkFallback(imgEl) {
+      if (!imgEl) return;
+      const attempt = Number(imgEl.dataset.attempt || 0) + 1;
+      if (attempt < WATERMARK_CANDIDATES.length) {
+        imgEl.dataset.attempt = String(attempt);
+        imgEl.src = WATERMARK_CANDIDATES[attempt];
+        return;
+      }
+      imgEl.classList.add('hidden');
+    }
+
+    function handleSplashVideoError(videoEl) {
+      if (!videoEl) return;
+      const attempt = Number(videoEl.dataset.attempt || 0) + 1;
+      if (attempt < SPLASH_VIDEO_CANDIDATES.length) {
+        videoEl.dataset.attempt = String(attempt);
+        videoEl.src = SPLASH_VIDEO_CANDIDATES[attempt];
+        videoEl.load();
+        const p = videoEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+        return;
+      }
+      finishSplash();
     }
   </script>
 </head>
@@ -160,10 +200,10 @@
   <div id="globalWatermark" class="logo-watermark" aria-hidden="true">
     <div id="watermarkBox" class="logo-watermark-inner">
       <img
-        id="watermarkLogoImg"
-        src="./Logo%20Rafaela%20Lopes-preto_3.png"
-        onerror="handleLogoFallback(this, 'watermark')"
-        class="logo-original-img"
+        id="watermarkPhotoImg"
+        src="./Rafaela%20Lopes.png"
+        onerror="handleWatermarkFallback(this)"
+        class="watermark-photo"
         alt="Marca d'água Rafaela Lopes"
       />
     </div>
@@ -178,26 +218,29 @@
     </div>
   </div>
 
-  <!-- 1. TELA DE ABERTURA (3s -> entra automaticamente no menu) -->
+  <!-- 1. TELA DE ABERTURA (vídeo de 10s sem som -> entra automaticamente no menu) -->
   <section
     id="splashScreen"
-    class="fixed inset-0 z-40 flex items-center justify-center px-5 py-7 app-canvas transition-opacity duration-300"
+    class="fixed inset-0 z-40 flex items-center justify-center bg-blush-200 transition-opacity duration-300"
   >
-    <div class="w-full max-w-lg flex items-center justify-center">
-      <img
-        id="splashLogoImg"
-        src="./Logo%20Rafaela%20Lopes-preto_3.png"
-        onerror="handleLogoFallback(this, 'splash')"
-        alt="Rafaela Lopes - Micropigmentadora e Esteticista"
-        class="splash-logo-entrance logo-original-img max-h-[240px] sm:max-h-[280px] mx-auto"
-      />
-      <div id="splashFallbackBanner" class="hidden splash-logo-entrance text-center px-6 py-8">
-        <p class="font-script text-5xl sm:text-6xl text-ink-900 leading-none">Rafaela Lopes</p>
-        <p class="mt-3 text-[11px] sm:text-xs uppercase tracking-[0.26em] text-ink-800 font-medium">
-          Micropigmentadora e Esteticista
-        </p>
-      </div>
-    </div>
+    <video
+      id="splashVideo"
+      src="./Abertura%20app%20Studio.mp4"
+      autoplay
+      muted
+      playsinline
+      preload="auto"
+      onended="finishSplash()"
+      onerror="handleSplashVideoError(this)"
+      class="w-full h-full object-cover"
+    ></video>
+    <button
+      type="button"
+      onclick="finishSplash()"
+      class="fixed bottom-6 right-5 z-50 px-4 py-2 rounded-full text-xs font-semibold bg-ink-900/75 text-blush-50 backdrop-blur-sm border border-white/20 hover:bg-ink-900 transition"
+    >
+      Pular
+    </button>
   </section>
 
   <!-- 2. APLICAÇÃO PRINCIPAL -->
@@ -597,15 +640,30 @@
 
     function startSplashSequence() {
       const splash = document.getElementById('splashScreen');
+      const video = document.getElementById('splashVideo');
       if (!splash) return;
       splash.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
       clearTimeout(splashTimer);
-      splashTimer = setTimeout(() => finishSplash(), 3000);
+
+      if (video) {
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            splashTimer = setTimeout(() => finishSplash(), 1500);
+          });
+        }
+      }
+
+      splashTimer = setTimeout(() => finishSplash(), 11500);
     }
 
     function finishSplash() {
       clearTimeout(splashTimer);
       const splash = document.getElementById('splashScreen');
+      const video = document.getElementById('splashVideo');
+      if (video) {
+        try { video.pause(); } catch (_) {}
+      }
       if (!splash) return;
       splash.classList.add('opacity-0', 'pointer-events-none');
       setTimeout(() => {
