@@ -78,6 +78,29 @@
       position: relative;
     }
 
+    .splash-stage {
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
+      overflow: hidden;
+    }
+
+    .splash-video-fit {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
     .logo-watermark {
       position: fixed;
       inset: 0;
@@ -221,19 +244,21 @@
   <!-- 1. TELA DE ABERTURA (vídeo de 10s sem som -> entra automaticamente no menu) -->
   <section
     id="splashScreen"
-    class="fixed inset-0 z-40 flex items-center justify-center bg-blush-200 transition-opacity duration-300"
+    class="fixed inset-0 z-40 app-canvas transition-opacity duration-300"
   >
-    <video
-      id="splashVideo"
-      src="./Abertura%20app%20Studio.mp4"
-      autoplay
-      muted
-      playsinline
-      preload="auto"
-      onended="finishSplash()"
-      onerror="handleSplashVideoError(this)"
-      class="w-full h-full object-cover"
-    ></video>
+    <div class="splash-stage">
+      <video
+        id="splashVideo"
+        src="./Abertura%20app%20Studio.mp4"
+        autoplay
+        muted
+        playsinline
+        preload="auto"
+        onended="finishSplash()"
+        onerror="handleSplashVideoError(this)"
+        class="splash-video-fit"
+      ></video>
+    </div>
     <button
       type="button"
       onclick="finishSplash()"
