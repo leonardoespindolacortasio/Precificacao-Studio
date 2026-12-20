@@ -151,4 +151,695 @@
       }
       if (slot === 'header') {
         const el = document.getElementById('headerFallbackTitle');
-        if (el) el.
+        if (el) el.classList.remove('hidden');
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="globalWatermark" class="logo-watermark" aria-hidden="true">
+    <div id="watermarkBox" class="logo-watermark-inner">
+      <img
+        id="watermarkLogoImg"
+        src="./Logo%20Rafaela%20Lopes-preto_3.png"
+        onerror="handleLogoFallback(this, 'watermark')"
+        class="logo-original-img"
+        alt="Marca d'água Rafaela Lopes"
+      />
+    </div>
+  </div>
+
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,440px)] hidden">
+    <div id="toastCard" class="rounded-2xl px-4 py-3 shadow-ink border border-ink-900/15 bg-ink-900 text-blush-50 text-sm font-medium flex items-center justify-between gap-3">
+      <span id="toastText">Mensagem</span>
+      <button type="button" onclick="hideToast()" class="text-blush-200 hover:text-white text-xs uppercase tracking-wider font-semibold px-2 py-1 rounded-lg">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. TELA DE ABERTURA (3s -> entra automaticamente no menu) -->
+  <section
+    id="splashScreen"
+    class="fixed inset-0 z-40 flex items-center justify-center px-5 py-7 app-canvas transition-opacity duration-300"
+  >
+    <div class="w-full max-w-lg flex items-center justify-center">
+      <img
+        id="splashLogoImg"
+        src="./Logo%20Rafaela%20Lopes-preto_3.png"
+        onerror="handleLogoFallback(this, 'splash')"
+        alt="Rafaela Lopes - Micropigmentadora e Esteticista"
+        class="splash-logo-entrance logo-original-img max-h-[240px] sm:max-h-[280px] mx-auto"
+      />
+      <div id="splashFallbackBanner" class="hidden splash-logo-entrance text-center px-6 py-8">
+        <p class="font-script text-5xl sm:text-6xl text-ink-900 leading-none">Rafaela Lopes</p>
+        <p class="mt-3 text-[11px] sm:text-xs uppercase tracking-[0.26em] text-ink-800 font-medium">
+          Micropigmentadora e Esteticista
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. APLICAÇÃO PRINCIPAL -->
+  <div id="mainApp" class="app-canvas flex flex-col justify-between pb-24 sm:pb-8">
+    <header class="sticky top-0 z-20 backdrop-blur-md bg-blush-200/85 border-b border-ink-900/10">
+      <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 min-w-0 text-left">
+          <img
+            id="headerLogoImg"
+            src="./Logo%20Rafaela%20Lopes-preto_3.png"
+            onerror="handleLogoFallback(this, 'header')"
+            alt="Rafaela Lopes"
+            class="h-10 sm:h-11 w-auto object-contain logo-original-img shrink-0"
+          />
+          <div id="headerFallbackTitle" class="hidden min-w-0">
+            <span class="block text-sm font-bold text-ink-900 truncate">Rafaela Lopes</span>
+            <span class="block text-[10px] text-ink-600 truncate">Micropigmentadora e Esteticista</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onclick="navigateTo('sync')"
+          id="headerSyncBadge"
+          class="px-2.5 py-1.5 rounded-full text-[11px] font-medium border transition flex items-center gap-1.5 bg-white/80 text-ink-800 border-ink-900/15 hover:bg-white shrink-0"
+        >
+          <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="headerSyncLabel">Local / Demo</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="relative z-10 flex-1 w-full max-w-4xl mx-auto px-4 pt-5 pb-6">
+      <!-- INÍCIO -->
+      <section id="screen-home" class="screen-enter space-y-5">
+        <div class="rounded-3xl bg-white/75 border border-ink-900/10 p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-blush-300/70 text-ink-900 mb-2">
+              Menu Principal
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-ink-900 tracking-tight">Gestão e Precificação do Studio</h2>
+            <p class="text-xs sm:text-sm text-ink-600 mt-1">
+              Comparativo com 6% de impostos invisíveis e margem fixa de 35% sobre os custos dos produtos.
+            </p>
+          </div>
+          <div class="flex items-center gap-4 shrink-0">
+            <div>
+              <span class="block text-[11px] text-ink-600">Serviços</span>
+              <span id="homeServicesCount" class="text-lg font-bold text-ink-900">0</span>
+            </div>
+            <div>
+              <span class="block text-[11px] text-ink-600">Produtos</span>
+              <span id="homeProductsCount" class="text-lg font-bold text-ink-900">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+          <button type="button" onclick="navigateTo('price')" class="w-full text-left rounded-3xl bg-ink-900 hover:bg-ink-800 text-blush-50 p-5 sm:p-6 shadow-ink transition flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-white">Preço</h3>
+              <p class="text-xs sm:text-sm text-blush-200/85 mt-1">Comparar Preço Atual vs Preço Sugerido e margem real de cada serviço.</p>
+            </div>
+            <span class="text-xl">→</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('registrations')" class="w-full text-left rounded-3xl bg-white/80 hover:bg-white text-ink-900 border border-ink-900/12 p-5 sm:p-6 shadow-card transition flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-ink-900">Cadastros</h3>
+              <p class="text-xs sm:text-sm text-ink-600 mt-1">Cadastrar novo Produto e Vincular Produtos ao Serviço.</p>
+            </div>
+            <span class="text-xl">→</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('sync')" class="w-full text-left rounded-3xl bg-blush-100/90 hover:bg-blush-50 text-ink-900 border border-ink-900/15 p-5 sm:p-6 shadow-card transition flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-ink-900">Sincronizar</h3>
+              <p class="text-xs sm:text-sm text-ink-600 mt-1">Atualizar serviços, produtos e receitas via PIN no Google Sheets.</p>
+            </div>
+            <span class="text-xl">→</span>
+          </button>
+        </div>
+
+        <div class="rounded-3xl bg-white/65 border border-ink-900/10 p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-ink-700">Prévia Comparativa</h4>
+            <button type="button" onclick="navigateTo('price')" class="text-xs font-semibold text-ink-900 underline">Ver todos</button>
+          </div>
+          <div id="homeQuickPrices" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- PREÇO (COMPARATIVO SEM SELETOR DE MARGEM) -->
+      <section id="screen-price" class="screen-enter hidden space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15">
+            ← Início
+          </button>
+          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">
+            Impostos 6% · Margem Fixa 35%
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-white/85 border border-ink-900/10 p-4">
+            <span class="text-[11px] uppercase tracking-wider text-ink-600 block">Serviços analisados</span>
+            <strong id="kpiTotalServices" class="text-2xl font-bold text-ink-900">0</strong>
+          </div>
+          <div class="rounded-2xl bg-white/85 border border-ink-900/10 p-4">
+            <span class="text-[11px] uppercase tracking-wider text-ink-600 block">Abaixo do sugerido</span>
+            <strong id="kpiBelowSuggested" class="text-2xl font-bold text-red-700">0</strong>
+          </div>
+          <div class="rounded-2xl bg-ink-900 text-blush-50 p-4">
+            <span class="text-[11px] uppercase tracking-wider text-blush-200 block">Margem real média</span>
+            <strong id="kpiAvgMargin" class="text-2xl font-bold text-white">0,0%</strong>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-white/85 border border-ink-900/12 p-4 sm:p-5 shadow-card space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-ink-900">Comparativo: Preço Atual vs Preço Sugerido</h2>
+              <p class="text-xs text-ink-600">Custo c/ 6% impostos = Custos × 1,06 · Preço Sugerido (35%) = Custo c/ impostos ÷ 0,65.</p>
+            </div>
+            <input
+              id="priceSearchInput"
+              type="text"
+              oninput="renderPriceComparison()"
+              placeholder="Buscar ID ou serviço..."
+              class="rounded-xl bg-blush-50 border border-ink-900/15 px-3.5 py-2 text-xs sm:text-sm text-ink-900 w-full sm:w-60"
+            />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-ink-900/15 text-[11px] uppercase tracking-wider text-ink-600">
+                  <th class="py-2.5 pr-3">Serviço</th>
+                  <th class="py-2.5 px-2 text-right">Custo c/ 6%</th>
+                  <th class="py-2.5 px-2 text-right">Preço Atual</th>
+                  <th class="py-2.5 px-2 text-right">Sugerido (35%)</th>
+                  <th class="py-2.5 px-2 text-right">Diferença</th>
+                  <th class="py-2.5 pl-2 text-right">Margem Real</th>
+                </tr>
+              </thead>
+              <tbody id="priceComparisonBody" class="divide-y divide-ink-900/10"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CADASTROS -->
+      <section id="screen-registrations" class="screen-enter hidden space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15">
+            ← Início
+          </button>
+          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">Cadastros</span>
+        </div>
+
+        <div class="rounded-3xl bg-white/80 border border-ink-900/12 p-5 shadow-card grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="tabBtnProduct" onclick="openRegistrationSubscreen('product')" class="rounded-2xl p-4 text-left border bg-ink-900 text-blush-50 border-ink-900">
+            <div class="text-base font-bold">Cadastrar novo Produto</div>
+            <p class="text-xs opacity-80 mt-1">Embalagem, rendimento e custo unitário.</p>
+          </button>
+          <button type="button" id="tabBtnLink" onclick="openRegistrationSubscreen('link')" class="rounded-2xl p-4 text-left border bg-blush-50 text-ink-900 border-ink-900/15">
+            <div class="text-base font-bold">Vincular Produtos ao Serviço</div>
+            <p class="text-xs text-ink-600 mt-1">Ficha de consumo por sessão.</p>
+          </button>
+        </div>
+
+        <div id="subscreen-product" class="rounded-3xl bg-white/85 border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-4">
+          <h3 class="text-lg font-bold text-ink-900">Cadastrar novo Produto</h3>
+          <form id="productForm" onsubmit="handleSaveProduct(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input id="prodName" type="text" required placeholder="Nome do produto" class="rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+              <input id="prodCategory" type="text" value="Geral" placeholder="Categoria" class="rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <input id="prodPrice" type="number" min="0.01" step="0.01" required placeholder="Valor embalagem (R$)" oninput="updateLiveUnitCostPreview()" class="rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+              <input id="prodYield" type="number" min="0.01" step="0.01" required placeholder="Rendimento" oninput="updateLiveUnitCostPreview()" class="rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+              <input id="prodUnitLabel" type="text" value="dose" placeholder="Unidade" class="rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+            </div>
+            <div class="rounded-2xl bg-blush-100 px-4 py-3 flex justify-between text-xs sm:text-sm">
+              <span>Custo unitário estimado:</span>
+              <strong id="liveUnitCostPreview">R$ 0,00</strong>
+            </div>
+            <button type="submit" class="px-6 py-3 rounded-2xl bg-ink-900 text-blush-50 text-sm font-semibold">Salvar Produto</button>
+          </form>
+          <div id="registeredProductsList" class="space-y-2 pt-3 border-t border-ink-900/10"></div>
+        </div>
+
+        <div id="subscreen-link" class="hidden rounded-3xl bg-white/85 border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-4">
+          <h3 class="text-lg font-bold text-ink-900">Vincular Produtos ao Serviço</h3>
+          <select id="linkServiceSelect" onchange="renderServiceLinking()" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-3 text-sm"></select>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-blush-100/70 rounded-2xl p-4">
+            <div class="sm:col-span-7">
+              <select id="linkProductSelect" class="w-full rounded-xl bg-white border border-ink-900/15 px-3 py-2.5 text-sm"></select>
+            </div>
+            <div class="sm:col-span-2">
+              <input id="linkQtyInput" type="number" min="0.01" step="0.01" value="1" class="w-full rounded-xl bg-white border border-ink-900/15 px-3 py-2.5 text-sm" />
+            </div>
+            <div class="sm:col-span-3">
+              <button type="button" onclick="handleAttachProductToService()" class="w-full py-2.5 px-4 rounded-xl bg-ink-900 text-blush-50 text-sm font-semibold">Vincular</button>
+            </div>
+          </div>
+          <div id="linkedProductsForServiceList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- SINCRONIZAR -->
+      <section id="screen-sync" class="screen-enter hidden space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15">
+            ← Início
+          </button>
+          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">Sincronizar</span>
+        </div>
+
+        <form id="syncConfigForm" onsubmit="handleSaveAndSync(event)" class="rounded-3xl bg-white/85 border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-4">
+          <h2 class="text-lg font-bold text-ink-900">Google Apps Script & PIN</h2>
+          <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+          <input id="accessPinInput" type="password" placeholder="PIN de acesso" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+          <div class="flex flex-wrap gap-3">
+            <button type="submit" id="btnSyncNow" class="px-5 py-3 rounded-2xl bg-ink-900 text-blush-50 text-sm font-semibold">Salvar e Sincronizar</button>
+            <button type="button" onclick="handleClearLocalData()" class="px-4 py-3 rounded-2xl bg-white text-ink-700 text-xs font-semibold border border-ink-900/15">Limpar cache local</button>
+          </div>
+          <p id="lastSyncTime" class="text-xs text-ink-600">Última sync: nunca</p>
+        </form>
+      </section>
+    </main>
+
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-md border-t border-ink-900/12">
+      <div class="max-w-4xl mx-auto grid grid-cols-4 px-2 py-1.5">
+        <button type="button" id="nav-home" onclick="navigateTo('home')" class="py-2 rounded-2xl text-xs font-semibold text-ink-900 bg-blush-200">Início</button>
+        <button type="button" id="nav-price" onclick="navigateTo('price')" class="py-2 rounded-2xl text-xs font-medium text-ink-600">Preço</button>
+        <button type="button" id="nav-registrations" onclick="navigateTo('registrations')" class="py-2 rounded-2xl text-xs font-medium text-ink-600">Cadastros</button>
+        <button type="button" id="nav-sync" onclick="navigateTo('sync')" class="py-2 rounded-2xl text-xs font-medium text-ink-600">Sincronizar</button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const TAX_MULTIPLIER = 1.06; // 6% de impostos invisíveis
+    const TARGET_MARGIN = 0.35;  // Margem fixa de 35%
+
+    const STORAGE_KEYS = {
+      STATE: 'rl_studio_app_state_v2',
+      SCRIPT_URL: 'rl_studio_script_url_v1',
+      PIN: 'rl_studio_access_pin_v1',
+      LAST_SYNC: 'rl_studio_last_sync_v1'
+    };
+
+    const DEFAULT_STATE = {
+      products: [],
+      services: []
+    };
+
+    function parsePtNumber(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      if (!val) return 0;
+      const cleaned = String(val).replace(/R\$/gi, '').replace(/\s+/g, '').replace(/\./g, '').replace(',', '.');
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function normalizeProducts(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList.map((p, idx) => ({
+        id: String(p.id || p.ID || `p_${idx + 1}`).trim(),
+        name: String(p.name || p['Nome do Produto'] || p.nome || `Produto ${idx + 1}`).trim(),
+        category: String(p.category || p.Categoria || 'Geral').trim(),
+        packagePrice: parsePtNumber(p.packagePrice ?? p.custo ?? p['Custo'] ?? p.preco),
+        yieldUnits: Math.max(0.01, parsePtNumber(p.yieldUnits ?? p.rendimento ?? p['Rendimento'] ?? 1) || 1),
+        unitLabel: String(p.unitLabel || p.unidade || p['Unidade'] || 'dose').trim()
+      }));
+    }
+
+    function normalizeServices(rawList, rawRecipes) {
+      if (!Array.isArray(rawList)) return [];
+      const recipes = Array.isArray(rawRecipes) ? rawRecipes : [];
+
+      return rawList
+        .map((s, idx) => {
+          const id = String(s.id || s.ID || `S${String(idx + 1).padStart(2, '0')}`).trim();
+          const name = String(s.name || s['Nome do Serviço'] || s.nome || '').trim();
+          const tempoMin = parsePtNumber(s.tempoMin ?? s['Tempo Estimado (min)'] ?? 0);
+          const precoAtual = parsePtNumber(s.precoAtual ?? s['Preço Atual'] ?? 0);
+
+          const linkedFromRecipes = recipes
+            .filter((r) => String(r.servicoId || r['ID Serviço'] || r.serviceId || '').trim() === id)
+            .map((r) => ({
+              productId: String(r.produtoId || r['ID Produto'] || r.productId || '').trim(),
+              qty: parsePtNumber(r.quantidade ?? r['Quantidade Usada'] ?? r.qty ?? 0)
+            }))
+            .filter((x) => x.productId && x.qty > 0);
+
+          const items = Array.isArray(s.items) && s.items.length ? s.items : linkedFromRecipes;
+          return { id, name, tempoMin, precoAtual, items };
+        })
+        .filter((s) => s.name.length > 0);
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.STATE);
+        if (!raw) return { ...DEFAULT_STATE };
+        const parsed = JSON.parse(raw);
+        return {
+          products: normalizeProducts(parsed.products),
+          services: normalizeServices(parsed.services, parsed.receita)
+        };
+      } catch (_) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    let appState = loadAppState();
+    let splashTimer = null;
+    let toastTimer = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
+    }
+
+    function formatBRL(v) {
+      return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function showToast(msg, isError = false) {
+      const banner = document.getElementById('toastBanner');
+      const card = document.getElementById('toastCard');
+      document.getElementById('toastText').textContent = msg;
+      card.className = isError
+        ? 'rounded-2xl px-4 py-3 shadow-ink border border-red-300 bg-red-950 text-blush-50 text-sm font-medium flex items-center justify-between gap-3'
+        : 'rounded-2xl px-4 py-3 shadow-ink border border-ink-900/15 bg-ink-900 text-blush-50 text-sm font-medium flex items-center justify-between gap-3';
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3600);
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    function startSplashSequence() {
+      const splash = document.getElementById('splashScreen');
+      if (!splash) return;
+      splash.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+      clearTimeout(splashTimer);
+      splashTimer = setTimeout(() => finishSplash(), 3000);
+    }
+
+    function finishSplash() {
+      clearTimeout(splashTimer);
+      const splash = document.getElementById('splashScreen');
+      if (!splash) return;
+      splash.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        splash.classList.add('hidden');
+      }, 300);
+    }
+
+    function navigateTo(screen) {
+      ['home', 'price', 'registrations', 'sync'].forEach((name) => {
+        document.getElementById(`screen-${name}`).classList.toggle('hidden', name !== screen);
+        const nav = document.getElementById(`nav-${name}`);
+        nav.className = name === screen
+          ? 'py-2 rounded-2xl text-xs font-semibold text-ink-900 bg-blush-200'
+          : 'py-2 rounded-2xl text-xs font-medium text-ink-600';
+      });
+      if (screen === 'home') renderHome();
+      if (screen === 'price') renderPriceComparison();
+      if (screen === 'registrations') renderRegistrations();
+      if (screen === 'sync') renderSyncScreen();
+    }
+
+    function getServiceMetrics(service) {
+      const baseCost = (service.items || []).reduce((sum, item) => {
+        const prod = appState.products.find((p) => p.id === item.productId);
+        if (!prod) return sum;
+        const unit = prod.packagePrice / (prod.yieldUnits || 1);
+        return sum + unit * (Number(item.qty) || 0);
+      }, 0);
+
+      const costWithTax = baseCost * TAX_MULTIPLIER;
+      const suggestedPrice = costWithTax / (1 - TARGET_MARGIN);
+      const currentPrice = Number(service.precoAtual) || 0;
+      const diff = currentPrice - suggestedPrice;
+      const realMarginPct = currentPrice > 0 ? ((currentPrice - costWithTax) / currentPrice) * 100 : 0;
+
+      return { baseCost, costWithTax, suggestedPrice, currentPrice, diff, realMarginPct };
+    }
+
+    function renderHome() {
+      document.getElementById('homeServicesCount').textContent = String(appState.services.length);
+      document.getElementById('homeProductsCount').textContent = String(appState.products.length);
+
+      const box = document.getElementById('homeQuickPrices');
+      if (!appState.services.length) {
+        box.innerHTML = `<p class="text-xs text-ink-600 col-span-2">Sincronize na aba <strong>Sincronizar</strong> para carregar os serviços da planilha.</p>`;
+        return;
+      }
+
+      box.innerHTML = appState.services.slice(0, 4).map((srv) => {
+        const m = getServiceMetrics(srv);
+        return `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-blush-50/90 border border-ink-900/10">
+            <div class="min-w-0 pr-2">
+              <span class="block text-xs font-semibold text-ink-900 truncate">${escapeHtml(srv.id)} · ${escapeHtml(srv.name)}</span>
+              <span class="block text-[11px] text-ink-500">Atual: ${formatBRL(m.currentPrice)}</span>
+            </div>
+            <span class="text-xs font-bold text-ink-900 shrink-0">Sug: ${formatBRL(m.suggestedPrice)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPriceComparison() {
+      const term = (document.getElementById('priceSearchInput').value || '').toLowerCase().trim();
+      const filtered = appState.services.filter((s) =>
+        `${s.id} ${s.name}`.toLowerCase().includes(term)
+      );
+
+      let belowCount = 0;
+      let marginSum = 0;
+
+      const body = document.getElementById('priceComparisonBody');
+      if (!filtered.length) {
+        body.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-ink-600">Nenhum serviço encontrado. Sincronize com o PIN na aba Sincronizar.</td></tr>`;
+      } else {
+        body.innerHTML = filtered.map((srv) => {
+          const m = getServiceMetrics(srv);
+          if (m.currentPrice < m.suggestedPrice) belowCount += 1;
+          marginSum += m.realMarginPct;
+
+          const diffClass = m.diff < 0 ? 'text-red-700 font-semibold' : 'text-emerald-700 font-semibold';
+          const diffPrefix = m.diff > 0 ? '+' : '';
+
+          return `
+            <tr>
+              <td class="py-3 pr-3">
+                <span class="text-[11px] font-bold text-ink-500 mr-1">${escapeHtml(srv.id)}</span>
+                <span class="font-semibold text-ink-900">${escapeHtml(srv.name)}</span>
+              </td>
+              <td class="py-3 px-2 text-right">${formatBRL(m.costWithTax)}</td>
+              <td class="py-3 px-2 text-right font-semibold">${formatBRL(m.currentPrice)}</td>
+              <td class="py-3 px-2 text-right font-bold">${formatBRL(m.suggestedPrice)}</td>
+              <td class="py-3 px-2 text-right ${diffClass}">${diffPrefix}${formatBRL(m.diff)}</td>
+              <td class="py-3 pl-2 text-right font-semibold">${m.realMarginPct.toFixed(1)}%</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('kpiTotalServices').textContent = String(filtered.length);
+      document.getElementById('kpiBelowSuggested').textContent = String(belowCount);
+      document.getElementById('kpiAvgMargin').textContent = `${(filtered.length ? marginSum / filtered.length : 0).toFixed(1)}%`;
+    }
+
+    function openRegistrationSubscreen(sub) {
+      const isProd = sub === 'product';
+      document.getElementById('subscreen-product').classList.toggle('hidden', !isProd);
+      document.getElementById('subscreen-link').classList.toggle('hidden', isProd);
+      document.getElementById('tabBtnProduct').className = isProd
+        ? 'rounded-2xl p-4 text-left border bg-ink-900 text-blush-50 border-ink-900'
+        : 'rounded-2xl p-4 text-left border bg-blush-50 text-ink-900 border-ink-900/15';
+      document.getElementById('tabBtnLink').className = !isProd
+        ? 'rounded-2xl p-4 text-left border bg-ink-900 text-blush-50 border-ink-900'
+        : 'rounded-2xl p-4 text-left border bg-blush-50 text-ink-900 border-ink-900/15';
+    }
+
+    function updateLiveUnitCostPreview() {
+      const price = parsePtNumber(document.getElementById('prodPrice').value);
+      const yld = parsePtNumber(document.getElementById('prodYield').value);
+      document.getElementById('liveUnitCostPreview').textContent = formatBRL(yld > 0 ? price / yld : 0);
+    }
+
+    function handleSaveProduct(e) {
+      e.preventDefault();
+      const prod = {
+        id: `P${Date.now()}`,
+        name: document.getElementById('prodName').value.trim(),
+        category: document.getElementById('prodCategory').value.trim() || 'Geral',
+        packagePrice: parsePtNumber(document.getElementById('prodPrice').value),
+        yieldUnits: Math.max(0.01, parsePtNumber(document.getElementById('prodYield').value) || 1),
+        unitLabel: document.getElementById('prodUnitLabel').value.trim() || 'dose'
+      };
+      appState.products.unshift(prod);
+      saveState();
+      document.getElementById('productForm').reset();
+      updateLiveUnitCostPreview();
+      renderRegistrations();
+      renderHome();
+      showToast('Produto salvo.');
+    }
+
+    function renderRegistrations() {
+      const list = document.getElementById('registeredProductsList');
+      list.innerHTML = appState.products.length
+        ? appState.products.map((p) => `
+            <div class="flex justify-between rounded-2xl bg-blush-50 border border-ink-900/10 px-4 py-2.5 text-xs sm:text-sm">
+              <span class="font-semibold">${escapeHtml(p.name)}</span>
+              <span>${formatBRL(p.packagePrice / (p.yieldUnits || 1))} / ${escapeHtml(p.unitLabel)}</span>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-ink-600">Nenhum produto cadastrado.</p>';
+
+      const srvSel = document.getElementById('linkServiceSelect');
+      const prevSrv = srvSel.value;
+      srvSel.innerHTML = appState.services.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.id)} · ${escapeHtml(s.name)}</option>`).join('');
+      if (prevSrv && appState.services.some((s) => s.id === prevSrv)) srvSel.value = prevSrv;
+
+      const prodSel = document.getElementById('linkProductSelect');
+      prodSel.innerHTML = appState.products.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+
+      renderServiceLinking();
+    }
+
+    function renderServiceLinking() {
+      const srvId = document.getElementById('linkServiceSelect').value;
+      const srv = appState.services.find((s) => s.id === srvId);
+      const container = document.getElementById('linkedProductsForServiceList');
+      if (!srv || !srv.items.length) {
+        container.innerHTML = '<p class="text-xs text-ink-600">Sem produtos vinculados a este serviço.</p>';
+        return;
+      }
+      container.innerHTML = srv.items.map((item, idx) => {
+        const prod = appState.products.find((p) => p.id === item.productId);
+        return `
+          <div class="flex items-center justify-between rounded-2xl bg-blush-50 border border-ink-900/10 px-4 py-2.5 text-xs sm:text-sm">
+            <span>${escapeHtml(prod ? prod.name : item.productId)} (${item.qty})</span>
+            <button type="button" onclick="removeLinkedItem(${idx})" class="text-red-700 font-semibold">Remover</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAttachProductToService() {
+      const srvId = document.getElementById('linkServiceSelect').value;
+      const prodId = document.getElementById('linkProductSelect').value;
+      const qty = parsePtNumber(document.getElementById('linkQtyInput').value);
+      const srv = appState.services.find((s) => s.id === srvId);
+      if (!srv || !prodId || !(qty > 0)) return;
+      const existing = srv.items.find((i) => i.productId === prodId);
+      if (existing) existing.qty += qty;
+      else srv.items.push({ productId: prodId, qty });
+      saveState();
+      renderServiceLinking();
+      renderHome();
+      showToast('Vínculo guardado.');
+    }
+
+    function removeLinkedItem(idx) {
+      const srvId = document.getElementById('linkServiceSelect').value;
+      const srv = appState.services.find((s) => s.id === srvId);
+      if (!srv) return;
+      srv.items.splice(idx, 1);
+      saveState();
+      renderServiceLinking();
+      renderHome();
+    }
+
+    function renderSyncScreen() {
+      document.getElementById('scriptUrlInput').value = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
+      document.getElementById('accessPinInput').value = localStorage.getItem(STORAGE_KEYS.PIN) || '';
+      const last = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
+      document.getElementById('lastSyncTime').textContent = last ? `Última sync: ${last}` : 'Última sync: nunca';
+      refreshHeaderBadge();
+    }
+
+    function refreshHeaderBadge() {
+      const ok = Boolean(localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) && localStorage.getItem(STORAGE_KEYS.PIN));
+      document.getElementById('headerSyncDot').className = ok ? 'w-2 h-2 rounded-full bg-emerald-600' : 'w-2 h-2 rounded-full bg-amber-500';
+      document.getElementById('headerSyncLabel').textContent = ok ? 'Pronto p/ Sync' : 'Local / Demo';
+    }
+
+    function handleClearLocalData() {
+      localStorage.removeItem(STORAGE_KEYS.STATE);
+      appState = { ...DEFAULT_STATE };
+      renderHome();
+      renderPriceComparison();
+      showToast('Cache local de serviços e produtos limpo.');
+    }
+
+    async function handleSaveAndSync(e) {
+      e.preventDefault();
+      const url = document.getElementById('scriptUrlInput').value.trim();
+      const pin = document.getElementById('accessPinInput').value.trim();
+      if (!url || !pin) {
+        showToast('Informe a URL do Apps Script e o PIN.', true);
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
+      localStorage.setItem(STORAGE_KEYS.PIN, pin);
+      refreshHeaderBadge();
+
+      const btn = document.getElementById('btnSyncNow');
+      btn.disabled = true;
+      btn.textContent = 'Sincronizando...';
+
+      try {
+        const endpoint = new URL(url);
+        endpoint.searchParams.set('pin', pin);
+        const res = await fetch(endpoint.toString());
+        const data = await res.json();
+        if (!res.ok || data.ok === false) throw new Error(data.error || 'Falha na sincronização.');
+
+        const products = normalizeProducts(data.produtos || data.products || []);
+        const services = normalizeServices(data.servicos || data.services || [], data.receita || data.recipes || []);
+
+        appState = { products, services };
+        saveState();
+
+        const stamp = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, stamp);
+        renderSyncScreen();
+        renderHome();
+        renderPriceComparison();
+        showToast(`${services.length} serviços sincronizados com sucesso.`);
+      } catch (err) {
+        showToast(`Erro: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar e Sincronizar';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshHeaderBadge();
+      renderHome();
+      startSplashSequence();
+    });
+  </script>
+</body>
+</html>
