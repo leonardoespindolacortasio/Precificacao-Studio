@@ -78,6 +78,16 @@
       position: relative;
     }
 
+    body.splash-active #mainApp {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    #mainApp {
+      transition: opacity 0.35s ease;
+    }
+
     #splashScreen {
       background-color: var(--bg-blush);
       transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
@@ -136,12 +146,17 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 0;
+      z-index: 1;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 1rem 1.5rem 4.25rem;
+      padding: 1rem 1.5rem 4.5rem;
       overflow: hidden;
+    }
+
+    body.splash-active .logo-watermark {
+      opacity: 0;
+      visibility: hidden;
     }
 
     .logo-watermark-inner {
@@ -150,7 +165,7 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      opacity: 0.13;
+      opacity: 0.11;
       transition: opacity 0.35s ease;
     }
 
@@ -249,19 +264,7 @@
     }
   </script>
 </head>
-<body>
-  <div id="globalWatermark" class="logo-watermark" aria-hidden="true">
-    <div id="watermarkBox" class="logo-watermark-inner">
-      <img
-        id="watermarkPhotoImg"
-        src="./Rafaela%20Lopes.png"
-        onerror="handleWatermarkFallback(this)"
-        class="watermark-photo"
-        alt="Marca d'água Rafaela Lopes"
-      />
-    </div>
-  </div>
-
+<body class="splash-active">
   <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,440px)] hidden">
     <div id="toastCard" class="rounded-2xl px-4 py-3 shadow-ink border border-ink-900/15 bg-ink-900 text-blush-50 text-sm font-medium flex items-center justify-between gap-3">
       <span id="toastText">Mensagem</span>
@@ -271,7 +274,7 @@
     </div>
   </div>
 
-  <!-- 1. TELA DE ABERTURA (oculta o vídeo até começar a tocar para evitar ícone de player) -->
+  <!-- 1. TELA DE ABERTURA (sem marca d'água antes do vídeo) -->
   <section
     id="splashScreen"
     class="fixed inset-0 z-40 app-canvas"
@@ -300,8 +303,20 @@
     </button>
   </section>
 
-  <!-- 2. APLICAÇÃO PRINCIPAL -->
+  <!-- 2. APLICAÇÃO PRINCIPAL (com marca d'água esmaecida em todas as telas) -->
   <div id="mainApp" class="app-canvas flex flex-col justify-between pb-24 sm:pb-8">
+    <div id="globalWatermark" class="logo-watermark" aria-hidden="true">
+      <div id="watermarkBox" class="logo-watermark-inner">
+        <img
+          id="watermarkPhotoImg"
+          src="./Rafaela%20Lopes.png"
+          onerror="handleWatermarkFallback(this)"
+          class="watermark-photo"
+          alt="Marca d'água Rafaela Lopes"
+        />
+      </div>
+    </div>
+
     <header class="sticky top-0 z-20 backdrop-blur-md bg-blush-200/85 border-b border-ink-900/10">
       <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
         <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 min-w-0 text-left">
@@ -699,6 +714,7 @@
       const splash = document.getElementById('splashScreen');
       const video = document.getElementById('splashVideo');
       if (!splash) return;
+      document.body.classList.add('splash-active');
       splash.classList.remove('hidden', 'splash-closing', 'opacity-0', 'pointer-events-none');
       clearTimeout(splashTimer);
 
@@ -728,6 +744,7 @@
       const video = document.getElementById('splashVideo');
       if (!splash || splash.classList.contains('splash-closing')) return;
 
+      document.body.classList.remove('splash-active');
       splash.classList.add('splash-closing');
       setTimeout(() => {
         if (video) {
