@@ -113,11 +113,10 @@
       max-height: 100%;
       object-fit: contain;
       display: block;
-      mix-blend-mode: multiply;
-      -webkit-mask-image: radial-gradient(ellipse 92% 92% at center, #000 72%, transparent 100%);
-      mask-image: radial-gradient(ellipse 92% 92% at center, #000 72%, transparent 100%);
+      mix-blend-mode: normal;
+      -webkit-mask-image: radial-gradient(ellipse 94% 94% at center, #000 78%, transparent 100%);
+      mask-image: radial-gradient(ellipse 94% 94% at center, #000 78%, transparent 100%);
     }
-
 
     .logo-watermark {
       position: fixed;
@@ -193,6 +192,7 @@
       './Abertura%20app%20Studio.mp4',
       'Abertura%20app%20Studio.mp4',
       './Abertura app Studio.mp4',
+      './Abertura%20app%20Studio_2.mp4',
       './video_1.mp4'
     ];
 
@@ -714,7 +714,6 @@
         splash.classList.add('hidden');
       }, 720);
     }
-
 
     function navigateTo(screen) {
       ['home', 'price', 'registrations', 'sync'].forEach((name) => {
