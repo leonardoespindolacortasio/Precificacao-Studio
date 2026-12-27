@@ -726,6 +726,37 @@
       return Number.isFinite(num) ? num : 0;
     }
 
+    function formatAppDate(val) {
+      if (!val) return '';
+      const s = String(val).trim();
+      const ymd = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (ymd) return `${ymd[3]}/${ymd[2]}/${ymd[1]}`;
+      const d = new Date(s);
+      if (!Number.isNaN(d.getTime())) {
+        return d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+      }
+      return s;
+    }
+
+    function formatAppTime(val, fallbackVal = '') {
+      const candidates = [val, fallbackVal].filter(Boolean);
+      for (const raw of candidates) {
+        const s = String(raw).trim();
+        const hm = s.match(/\b(\d{2}:\d{2})(?::\d{2})?\b/);
+        if (hm) return hm[1];
+        const d = new Date(s);
+        if (!Number.isNaN(d.getTime())) {
+          return d.toLocaleTimeString('pt-BR', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+            timeZone: 'America/Sao_Paulo'
+          });
+        }
+      }
+      return '';
+    }
+
     function getNextProductId() {
       const nums = appState.products
         .map((p) => {
@@ -907,16 +938,20 @@
         }
 
         listEl.innerHTML = itens.map((item) => {
+          const dataFmt = formatAppDate(item.data);
+          const horaFmt = formatAppTime(item.horario, item.data);
+          const quandoFmt = horaFmt ? `${dataFmt} às ${horaFmt}` : dataFmt;
+
           const digits = String(item.telefone || '').replace(/\D+/g, '');
           const waDigits = digits.startsWith('55') ? digits : `55${digits}`;
           const waMsg = encodeURIComponent(
-            `Olá ${item.nome}, confirmando seu atendimento de ${item.procedimento} em ${item.data} às ${item.horario}.`
+            `Olá ${item.nome}, confirmando seu atendimento de ${item.procedimento} em ${quandoFmt}.`
           );
 
           return `
             <div class="rounded-2xl bg-blush-50 border border-ink-900/12 p-4 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <strong class="text-sm text-ink-900">${escapeHtml(item.data)} às ${escapeHtml(item.horario)}</strong>
+                <strong class="text-sm text-ink-900">${escapeHtml(quandoFmt)}</strong>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-ink-900/15">${escapeHtml(item.status)}</span>
               </div>
               <div class="text-xs text-ink-700">
