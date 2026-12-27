@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rafaela Lopes — Micropigmentadora e Esteticista</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush: {
+              50: '#FDF6F8',
+              100: '#FCEFF2',
+              200: '#F9E8EC',
+              300: '#F4D5DD',
+              400: '#EBBBC9',
+              500: '#D897AB'
+            },
+            ink: {
+              900: '#141112',
+              800: '#1E1A1B',
+              700: '#2C2628',
+              600: '#473F42',
+              500: '#6B6064'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            script: ['"Alex Brush"', 'cursive']
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(20, 17, 18, 0.08)',
+            card: '0 6px 22px -6px rgba(20, 17, 18, 0.07)',
+            ink: '0 10px 24px -8px rgba(20, 17, 18, 0.28)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-blush: #F9E8EC;
+      --bg-blush-soft: #FCEFF2;
+      --blush-accent: #F4D5DD;
+      --ink-primary: #141112;
+      --ink-secondary: #1E1A1B;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-blush);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app-canvas {
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(255, 255, 255, 0.72) 0%, rgba(252, 239, 242, 0.4) 44%, rgba(244, 213, 221, 0.42) 100%),
+        var(--bg-blush);
+      position: relative;
+    }
+
+    body.splash-active #mainApp {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    #mainApp {
+      transition: opacity 0.35s ease;
+    }
+
+    #splashScreen {
+      background-color: var(--bg-blush);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+    }
+
+    #splashScreen.splash-closing {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .splash-stage {
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at center, #FCEFF2 0%, #F9E8EC 65%, #F4D5DD 100%);
+    }
+
+    .splash-video-fit {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      mix-blend-mode: normal;
+      background-color: var(--bg-blush);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .splash-video-fit.is-playing {
+      opacity: 1;
+    }
+
+    .splash-video-fit::-webkit-media-controls,
+    .splash-video-fit::-webkit-media-controls-enclosure,
+    .splash-video-fit::-webkit-media-controls-panel,
+    .splash-video-fit::-webkit-media-controls-start-playback-button {
+      display: none !important;
+      -webkit-appearance: none !important;
+    }
+
+    .logo-watermark {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 1rem 1.5rem 4.5rem;
+      overflow: hidden;
+    }
+
+    body.splash-active .logo-watermark {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .logo-watermark-inner {
+      width: min(88vw, 440px);
+      height: min(84vh, 660px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0.11;
+      transition: opacity 0.35s ease;
+    }
+
+    .watermark-photo {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      object-position: bottom center;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .logo-original-img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .screen-enter {
+      animation: screenFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes screenFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+  <script>
+    const LOGO_CANDIDATES = [
+      './Logo%20Rafaela%20Lopes-preto_3.png',
+      'Logo%20Rafaela%20Lopes-preto_3.png',
+      './Logo Rafaela Lopes-preto_3.png',
+      './Logo%20Rafaela%20Lopes-preto.png',
+      './Logo%20Rafaela%20Lopes-preto_2.png',
+      './logo.png'
+    ];
+
+    const WATERMARK_CANDIDATES = [
+      './Rafaela%20Lopes.png',
+      'Rafaela%20Lopes.png',
+      './Rafaela Lopes.png',
+      './Rafaela%20Lopes.jpg',
+      './Logo%20Rafaela%20Lopes-preto_3.png'
+    ];
+
+    const SPLASH_VIDEO_CANDIDATES = [
+      './Abertura%20app%20Studio.mp4',
+      'Abertura%20app%20Studio.mp4',
+      './Abertura app Studio.mp4'
+    ];
+
+    function handleLogoFallback(imgEl, slot) {
+      if (!imgEl) return;
+      const attempt = Number(imgEl.dataset.attempt || 0) + 1;
+      if (attempt < LOGO_CANDIDATES.length) {
+        imgEl.dataset.attempt = String(attempt);
+        imgEl.src = LOGO_CANDIDATES[attempt];
+        return;
+      }
+      imgEl.classList.add('hidden');
+      if (slot === 'header') {
+        const el = document.getElementById('headerFallbackTitle');
+        if (el) el.classList.remove('hidden');
+      }
+    }
+
+    function handleWatermarkFallback(imgEl) {
+      if (!imgEl) return;
+      const attempt = Number(imgEl.dataset.attempt || 0) + 1;
+      if (attempt < WATERMARK_CANDIDATES.length) {
+        imgEl.dataset.attempt = String(attempt);
+        imgEl.src = WATERMARK_CANDIDATES[attempt];
+        return;
+      }
+      imgEl.classList.add('hidden');
+    }
+
+    function handleSplashVideoError(videoEl) {
+      if (!videoEl) return;
+      const attempt = Number(videoEl.dataset.attempt || 0) + 1;
+      if (attempt < SPLASH_VIDEO_CANDIDATES.length) {
+        videoEl.dataset.attempt = String(attempt);
+        videoEl.src = SPLASH_VIDEO_CANDIDATES[attempt];
+        videoEl.load();
+        const p = videoEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+        return;
+      }
+      finishSplash();
+    }
+  </script>
+</head>
+<body class="splash-active">
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,440px)] hidden">
+    <div id="toastCard" class="rounded-2xl px-4 py-3 shadow-ink border border-ink-900/15 bg-ink-900 text-blush-50 text-sm font-medium flex items-center justify-between gap-3">
+      <span id="toastText">Mensagem</span>
+      <button type="button" onclick="hideToast()" class="text-blush-200 hover:text-white text-xs uppercase tracking-wider font-semibold px-2 py-1 rounded-lg">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. TELA DE ABERTURA -->
+  <section id="splashScreen" class="fixed inset-0 z-40 app-canvas">
+    <div class="splash-stage">
+      <video
+        id="splashVideo"
+        src="./Abertura%20app%20Studio.mp4"
+        autoplay
+        muted
+        playsinline
+        disablepictureinpicture
+        controlslist="nodownload nofullscreen noremoteplayback"
+        preload="auto"
+        onended="finishSplash()"
+        onerror="handleSplashVideoError(this)"
+        class="splash-video-fit"
+      ></video>
+    </div>
+    <button
+      type="button"
+      onclick="finishSplash()"
+      class="fixed bottom-6 right-5 z-50 px-4 py-2 rounded-full text-xs font-semibold bg-ink-900/75 text-blush-50 backdrop-blur-sm border border-white/20 hover:bg-ink-900 transition"
+    >
+      Pular
+    </button>
+  </section>
+
+  <!-- 2. APLICAÇÃO PRINCIPAL -->
+  <div id="mainApp" class="app-canvas flex flex-col justify-between pb-24 sm:pb-8">
+    <div id="globalWatermark" class="logo-watermark" aria-hidden="true">
+      <div id="watermarkBox" class="logo-watermark-inner">
+        <img
+          id="watermarkPhotoImg"
+          src="./Rafaela%20Lopes.png"
+          onerror="handleWatermarkFallback(this)"
+          class="watermark-photo"
+          alt="Marca d'água Rafaela Lopes"
+        />
+      </div>
+    </div>
+
+    <header class="sticky top-0 z-20 backdrop-blur-md bg-blush-200/85 border-b border-ink-900/10">
+      <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 min-w-0 text-left">
+          <img
+            id="headerLogoImg"
+            src="./Logo%20Rafaela%20Lopes-preto_3.png"
+            onerror="handleLogoFallback(this, 'header')"
+            alt="Rafaela Lopes"
+            class="h-10 sm:h-11 w-auto object-contain logo-original-img shrink-0"
+          />
+          <div id="headerFallbackTitle" class="hidden min-w-0">
+            <span class="block text-sm font-bold text-ink-900 truncate">Rafaela Lopes</span>
+            <span class="block text-[10px] text-ink-600 truncate">Micropigmentadora e Esteticista</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onclick="navigateTo('sync')"
+          id="headerSyncBadge"
+          class="px-2.5 py-1.5 rounded-full text-[11px] font-medium border transition flex items-center gap-1.5 bg-white/80 text-ink-800 border-ink-900/15 hover:bg-white shrink-0"
+        >
+          <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="headerSyncLabel">Local / Demo</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 pt-5 pb-6">
+      <!-- INÍCIO -->
+      <section id="screen-home" class="screen-enter space-y-5">
+        <div class="rounded-3xl bg-white/75 border border-ink-900/10 p-5 sm:p-6 shadow-card">
+          <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-blush-300/70 text-ink-900 mb-2">
+            Menu Principal
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-ink-900 tracking-tight">Gestão, Preços e Agenda do Studio</h2>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+          <button type="button" onclick="navigateTo('price')" class="w-full text-left rounded-3xl bg-ink-900 hover:bg-ink-800 text-blush-50 p-5 sm:p-6 shadow-ink transition flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-white">Preço</h3>
+              <p class="text-xs sm:text-sm text-blush-200/85 mt-1">Análise separada de Preço Atual, Preço Sugerido e Diferença.</p>
+            </div>
+            <span class="text-xl">→</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('appointments')" class="w-full text-left rounded-3xl bg-blush-300/80 hover:bg-blush-300 text-ink-900 border border-ink-900/15 p-5 sm:p-6 shadow-card transition flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-ink-900">Agendamentos</h3>
+              <p class="text-xs sm:text-sm text-ink-700 mt-1">Visualizar clientes, chamar no WhatsApp, concluir ou cancelar.</p>
+            </div>
+            <span class="text-xl">→</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('registrations')" class="w-full text-left rounded-3xl bg-white/80 hover:bg-white text-ink-900 border border-ink-900/12 p-5 sm:p-6 shadow-card transition flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-ink-900">Cadastros</h3>
+              <p class="text-xs sm:text-sm text-ink-600 mt-1">Cadastrar/editar Produto e Vincular Produtos ao Serviço.</p>
+            </div>
+            <span class="text-xl">→</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('sync')" class="w-full text-left rounded-3xl bg-blush-100/90 hover:bg-blush-50 text-ink-900 border border-ink-900/15 p-5 sm:p-6 shadow-card transition flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-ink-900">Sincronizar</h3>
+              <p class="text-xs sm:text-sm text-ink-600 mt-1">Configurar link e PIN (ficam salvos automaticamente no aparelho).</p>
+            </div>
+            <span class="text-xl">→</span>
+          </button>
+        </div>
+
+        <div class="rounded-3xl bg-white/65 border border-ink-900/10 p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-ink-700">Prévia Comparativa</h4>
+            <button type="button" onclick="navigateTo('price')" class="text-xs font-semibold text-ink-900 underline">Ver todos</button>
+          </div>
+          <div id="homeQuickPrices" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- AGENDAMENTOS (AUTENTICADO POR TOKEN) -->
+      <section id="screen-appointments" class="screen-enter hidden space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15">
+            ← Início
+          </button>
+          <button type="button" onclick="loadAppointments(true)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-ink-900 text-blush-50">
+            Atualizar agenda
+          </button>
+        </div>
+
+        <div id="appointmentsAuthNotice" class="hidden rounded-3xl bg-white/90 border border-ink-900/15 p-5 shadow-card space-y-3">
+          <h3 class="text-base font-bold text-ink-900">Sessão expirada ou não iniciada</h3>
+          <p class="text-xs text-ink-600">Confirme o PIN na aba Sincronizar para liberar os dados sensíveis das clientes.</p>
+          <button type="button" onclick="navigateTo('sync')" class="px-4 py-2.5 rounded-xl bg-ink-900 text-blush-50 text-xs font-semibold">
+            Ir para Sincronizar
+          </button>
+        </div>
+
+        <div class="rounded-3xl bg-white/85 border border-ink-900/12 p-4 sm:p-5 shadow-card space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-ag-filter="proximos" onclick="setAppointmentFilter('proximos')" class="ag-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-ink-900 text-blush-50">Próximos</button>
+            <button type="button" data-ag-filter="hoje" onclick="setAppointmentFilter('hoje')" class="ag-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-blush-100 text-ink-900 border border-ink-900/15">Hoje</button>
+            <button type="button" data-ag-filter="todos" onclick="setAppointmentFilter('todos')" class="ag-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-blush-100 text-ink-900 border border-ink-900/15">Todos</button>
+            <input id="appointmentsDateFilter" type="date" onchange="setAppointmentDateFilter(this.value)" class="rounded-xl bg-blush-50 border border-ink-900/15 px-3 py-2 text-xs text-ink-900" />
+          </div>
+
+          <div id="appointmentsList" class="space-y-3">
+            <p class="text-xs text-ink-600">Carregando agendamentos...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREÇO -->
+      <section id="screen-price" class="screen-enter hidden space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15">
+            ← Início
+          </button>
+          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">
+            Impostos 6% · Margem Fixa 35%
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="rounded-2xl bg-white/85 border border-ink-900/10 p-4">
+            <span class="text-[11px] uppercase tracking-wider text-ink-600 block">Serviços analisados</span>
+            <strong id="kpiTotalServices" class="text-2xl font-bold text-ink-900">0</strong>
+          </div>
+          <div class="rounded-2xl bg-white/85 border border-ink-900/10 p-4">
+            <span class="text-[11px] uppercase tracking-wider text-ink-600 block">Abaixo do sugerido</span>
+            <strong id="kpiBelowSuggested" class="text-2xl font-bold text-red-700">0</strong>
+          </div>
+          <div class="rounded-2xl bg-white/85 border border-ink-900/10 p-4">
+            <span class="text-[11px] uppercase tracking-wider text-ink-600 block">Sem custo vinculado</span>
+            <strong id="kpiNoCost" class="text-2xl font-bold text-ink-700">0</strong>
+          </div>
+          <div class="rounded-2xl bg-ink-900 text-blush-50 p-4">
+            <span class="text-[11px] uppercase tracking-wider text-blush-200 block">Margem real média</span>
+            <strong id="kpiAvgMargin" class="text-2xl font-bold text-white">—</strong>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-white/85 border border-ink-900/12 p-4 sm:p-5 shadow-card space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-ink-900">Análise Separada de Preços</h2>
+              <p class="text-xs text-ink-600">
+                Custo c/ 6% = Custos × 1,06 · Sugerido (35%) = Custo c/ 6% ÷ 0,65 · Diferença = Atual − Sugerido.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="priceFilterSelect" onchange="renderPriceComparison()" class="rounded-xl bg-blush-50 border border-ink-900/15 px-3 py-2 text-xs sm:text-sm text-ink-900">
+                <option value="all">Todos os serviços</option>
+                <option value="below">Abaixo do sugerido</option>
+                <option value="healthy">Na meta ou acima</option>
+                <option value="nocost">Sem custo vinculado</option>
+              </select>
+              <input
+                id="priceSearchInput"
+                type="text"
+                oninput="renderPriceComparison()"
+                placeholder="Buscar ID ou serviço..."
+                class="rounded-xl bg-blush-50 border border-ink-900/15 px-3.5 py-2 text-xs sm:text-sm text-ink-900 w-full sm:w-56"
+              />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[780px]">
+              <thead>
+                <tr class="border-b-2 border-ink-900/20 text-[11px] uppercase tracking-wider">
+                  <th rowspan="2" class="py-2.5 pr-4 align-bottom text-ink-700 border-r border-ink-900/15">Serviço</th>
+                  <th colspan="2" class="py-2 px-3 text-center bg-blush-100/90 text-ink-900 border-r border-ink-900/15">Análise Preço Atual</th>
+                  <th colspan="2" class="py-2 px-3 text-center bg-ink-900 text-blush-50 border-r border-ink-900/15">Análise Preço Sugerido (35%)</th>
+                  <th colspan="2" class="py-2 px-3 text-center bg-blush-200/90 text-ink-900">Comparação Final</th>
+                </tr>
+                <tr class="border-b border-ink-900/15 text-[10px] uppercase tracking-wider text-ink-600">
+                  <th class="py-2 px-2.5 text-right bg-blush-50/70">Preço Atual</th>
+                  <th class="py-2 px-2.5 text-right bg-blush-50/70 border-r border-ink-900/15">Margem Real</th>
+                  <th class="py-2 px-2.5 text-right bg-ink-800/10">Custo c/ 6%</th>
+                  <th class="py-2 px-2.5 text-right bg-ink-800/10 border-r border-ink-900/15">Sugerido</th>
+                  <th class="py-2 px-2.5 text-right bg-blush-100/50">Diferença</th>
+                  <th class="py-2 pl-2.5 text-center bg-blush-100/50">Status</th>
+                </tr>
+              </thead>
+              <tbody id="priceComparisonBody" class="divide-y divide-ink-900/10"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CADASTROS -->
+      <section id="screen-registrations" class="screen-enter hidden space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15">
+            ← Início
+          </button>
+          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">Cadastros</span>
+        </div>
+
+        <div class="rounded-3xl bg-white/80 border border-ink-900/12 p-5 shadow-card grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="tabBtnProduct" onclick="openRegistrationSubscreen('product')" class="rounded-2xl p-4 text-left border bg-ink-900 text-blush-50 border-ink-900">
+            <div class="text-base font-bold">Cadastrar / Editar Produto</div>
+            <p class="text-xs opacity-80 mt-1">ID, Nome, Unidade, Quantidade e Preço Total.</p>
+          </button>
+          <button type="button" id="tabBtnLink" onclick="openRegistrationSubscreen('link')" class="rounded-2xl p-4 text-left border bg-blush-50 text-ink-900 border-ink-900/15">
+            <div class="text-base font-bold">Vincular Produtos ao Serviço</div>
+            <p class="text-xs text-ink-600 mt-1">Ficha de consumo por sessão.</p>
+          </button>
+        </div>
+
+        <div id="subscreen-product" class="rounded-3xl bg-white/85 border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="productFormTitle" class="text-lg font-bold text-ink-900">Cadastrar novo Produto</h3>
+            <button type="button" id="btnCancelProductEdit" onclick="cancelEditProduct()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-blush-100 text-ink-800 border border-ink-900/15">
+              Cancelar edição
+            </button>
+          </div>
+          <form id="productForm" onsubmit="handleSaveProduct(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <div>
+                <label for="prodId" class="block text-[11px] font-semibold uppercase tracking-wider text-ink-600 mb-1">ID</label>
+                <input id="prodId" type="text" readonly placeholder="Auto (P13)" class="w-full rounded-2xl bg-blush-100/80 border border-ink-900/15 px-4 py-2.5 text-sm font-semibold text-ink-700" />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="prodName" class="block text-[11px] font-semibold uppercase tracking-wider text-ink-600 mb-1">Nome</label>
+                <input id="prodName" type="text" required placeholder="Ex.: Pigmento Orgânico Castanho" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="prodUnitLabel" class="block text-[11px] font-semibold uppercase tracking-wider text-ink-600 mb-1">Unidade de Medida</label>
+                <select id="prodUnitLabel" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm text-ink-900">
+                  <option value="ml">ml</option>
+                  <option value="mg">mg</option>
+                  <option value="un.">un.</option>
+                </select>
+              </div>
+              <div>
+                <label for="prodYield" class="block text-[11px] font-semibold uppercase tracking-wider text-ink-600 mb-1">Quantidade</label>
+                <input id="prodYield" type="number" min="0.01" step="0.01" required placeholder="Ex.: 15" oninput="updateLiveUnitCostPreview()" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="prodPrice" class="block text-[11px] font-semibold uppercase tracking-wider text-ink-600 mb-1">Preço Total (R$)</label>
+                <input id="prodPrice" type="number" min="0.01" step="0.01" required placeholder="Ex.: 145.00" oninput="updateLiveUnitCostPreview()" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+              </div>
+            </div>
+            <div class="rounded-2xl bg-blush-100 px-4 py-3 flex justify-between text-xs sm:text-sm">
+              <span>Custo unitário estimado:</span>
+              <strong id="liveUnitCostPreview">R$ 0,00</strong>
+            </div>
+            <button type="submit" id="btnSubmitProduct" class="px-6 py-3 rounded-2xl bg-ink-900 text-blush-50 text-sm font-semibold">Salvar Produto</button>
+          </form>
+          <div id="registeredProductsList" class="space-y-2 pt-3 border-t border-ink-900/10"></div>
+        </div>
+
+        <div id="subscreen-link" class="hidden rounded-3xl bg-white/85 border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-4">
+          <h3 class="text-lg font-bold text-ink-900">Vincular Produtos ao Serviço</h3>
+          <select id="linkServiceSelect" onchange="renderServiceLinking()" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-3 text-sm"></select>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-blush-100/70 rounded-2xl p-4">
+            <div class="sm:col-span-7">
+              <select id="linkProductSelect" class="w-full rounded-xl bg-white border border-ink-900/15 px-3 py-2.5 text-sm"></select>
+            </div>
+            <div class="sm:col-span-2">
+              <input id="linkQtyInput" type="number" min="0.01" step="0.01" value="1" class="w-full rounded-xl bg-white border border-ink-900/15 px-3 py-2.5 text-sm" />
+            </div>
+            <div class="sm:col-span-3">
+              <button type="button" onclick="handleAttachProductToService()" class="w-full py-2.5 px-4 rounded-xl bg-ink-900 text-blush-50 text-sm font-semibold">Vincular</button>
+            </div>
+          </div>
+          <div id="linkedProductsForServiceList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- SINCRONIZAR -->
+      <section id="screen-sync" class="screen-enter hidden space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-ink-900 border border-ink-900/15">
+            ← Início
+          </button>
+          <span class="text-xs font-semibold uppercase tracking-wider text-ink-600">Sincronizar</span>
+        </div>
+
+        <form id="syncConfigForm" onsubmit="handleSaveAndSync(event)" class="rounded-3xl bg-white/85 border border-ink-900/12 p-5 sm:p-6 shadow-card space-y-4">
+          <h2 class="text-lg font-bold text-ink-900">Google Apps Script & PIN</h2>
+          <p class="text-xs text-ink-600">
+            Autentica via token no servidor (<code>auth_login</code>) e mantém o link salvo neste aparelho.
+          </p>
+          <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+          <input id="accessPinInput" type="password" placeholder="PIN de acesso" class="w-full rounded-2xl bg-blush-50 border border-ink-900/15 px-4 py-2.5 text-sm" />
+          <div class="flex flex-wrap gap-3">
+            <button type="submit" id="btnSyncNow" class="px-5 py-3 rounded-2xl bg-ink-900 text-blush-50 text-sm font-semibold">Salvar e Sincronizar</button>
+            <button type="button" onclick="handleLogoutToken()" class="px-4 py-3 rounded-2xl bg-blush-100 text-ink-900 text-xs font-semibold border border-ink-900/15">Encerrar sessão</button>
+            <button type="button" onclick="handleClearLocalData()" class="px-4 py-3 rounded-2xl bg-white text-ink-700 text-xs font-semibold border border-ink-900/15">Limpar cache local</button>
+          </div>
+          <p id="lastSyncTime" class="text-xs text-ink-600">Última sync: nunca</p>
+        </form>
+      </section>
+    </main>
+
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-md border-t border-ink-900/12">
